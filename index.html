@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisor de anteproyectos · Titulación I</title>
+<meta name="claude:search" content="Herramienta en tres pasos para docentes de titulación: se pega un anteproyecto de tesis, se obtiene un puntaje de coherencia de 100 con semáforo, la lista de correcciones y la matriz de consistencia, y se copia una retroalimentación para el estudiante o un prompt para IA. Diseño claro y ligero con acentos verdes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f4,#0f1511);--card:light-dark(#fff,#18201a);--ink:light-dark(#1b241d,#ecf1ea);--mut:light-dark(#68746a,#9fb0a2);--line:light-dark(#e6e9e1,#29342b);--soft:light-dark(#eef5ee,#1d2b21);--g:light-dark(#2f7a46,#76c98f);--gb:#2f7a46;--w:#e9b949;--ok:light-dark(#2f8a4e,#6fd08c);--warn:light-dark(#c2861a,#f0c25a);--bad:light-dark(#cc4b37,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--soft);color:var(--g);cursor:pointer}
+button.pri{background:var(--gb);color:#fff}
+button.link{background:none;padding:0 6px;color:var(--mut);font-weight:500}
+:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:26px 0 8px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;flex:none}
+.top h1{font-size:clamp(24px,4vw,32px)}
+.top p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:22px 0 18px;padding:0;list-style:none}
+.steps button{width:100%;background:none;color:var(--mut);display:flex;gap:8px;align-items:center;justify-content:flex-start;padding:0 4px;border-bottom:3px solid var(--line);border-radius:0;font-weight:600;font-size:15px}
+.steps b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--mut);font-size:14px;flex:none}
+.steps button[aria-current=step]{color:var(--ink);border-color:var(--gb)}
+.steps button[aria-current=step] b{background:var(--gb);color:#fff}
+.steps button.done b{background:var(--soft);color:var(--g)}
+@media(max-width:480px){.steps span{font-size:13px}}
+</style>
+<header class="wrap top">
+<div class="brand">
+<svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#2f7a46"/><path d="M21 31V15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M21 21c-5 0-7-3-7-7 5 0 7 3 7 7zM21 18c4 0 6-3 6-6-4 0-6 2.5-6 6z" fill="#e9b949"/><path d="M13 31h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+<div><h1>Revisor de anteproyectos</h1><p>Titulación I · Economía Agrícola</p></div>
+</div>
+<ol class="steps" role="list">
+<li><button type="button" data-go="1" aria-current="step"><b>1</b><span>Anteproyecto</span></button></li>
+<li><button type="button" data-go="2"><b>2</b><span>Resultado</span></button></li>
+<li><button type="button" data-go="3"><b>3</b><span>Mensaje</span></button></li>
+</ol>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.head h2{font-size:24px}
+.prog{font-size:14px;color:var(--mut)}
+.prog i{display:inline-block;width:80px;height:6px;border-radius:9px;background:var(--line);vertical-align:middle;margin-inline-start:8px;overflow:hidden}
+.prog i s{display:block;height:100%;background:var(--gb);transition:width .3s}
+.tip{color:var(--mut);font-size:15px;margin:0 0 6px}
+fieldset{border:0;padding:0;margin:22px 0 0}
+legend{font-weight:700;font-size:13px;color:var(--g);padding:0;margin-bottom:2px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+input,textarea,select{width:100%;font:16px/1.45 "Instrument Sans",system-ui,sans-serif;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--gb);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gb) 18%,transparent)}
+textarea{resize:vertical;min-height:52px}
+::placeholder{color:var(--mut);opacity:.75}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.bar1{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.bar1 .pri{margin-inline-start:auto}
+.priv{font-size:13px;color:var(--mut);margin:14px 0 0;display:flex;gap:8px;align-items:flex-start}
+.priv svg{flex:none;margin-top:2px}
+@media(max-width:600px){.bar1{position:sticky;bottom:0;background:var(--card);margin-inline:-22px;padding:12px 22px;z-index:2}.bar1 .pri{flex:1 1 100%;order:-1}}
+</style>
+<main class="wrap">
+<section id="s1" class="card">
+<div class="head"><h2>Pegue el anteproyecto</h2><span class="prog" id="prog">0 de 11<i><s id="progb" style="width:0"></s></i></span></div>
+<p class="tip">Copie cada parte del documento del estudiante. Hay un ejemplo cargado para probar.</p>
+<p id="aviso" class="hide" role="alert" style="background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:12px;padding:10px 13px;font-size:15px;margin:8px 0 0">Complete al menos tres campos (por ejemplo, título, pregunta y objetivo general) para revisar.</p>
+<form id="f">
+<fieldset><legend>Caso anonimizado</legend>
+<label for="codigo">Código del estudiante</label>
+<input id="codigo" placeholder="EST-01 (nunca el nombre real)" maxlength="20" autocomplete="off">
+<p id="codaviso" class="hide" role="alert" style="color:var(--bad);font-size:14px;margin:6px 0 0">Parece un nombre. Use un código como EST-01 para proteger los datos del estudiante.</p>
+</fieldset>
+<fieldset><legend>Delimitación</legend>
+<label for="titulo">Título</label>
+<textarea id="titulo" rows="2" placeholder="Qué se estudia, en quiénes, dónde y cuándo"></textarea>
+<label for="problema">Problema</label>
+<textarea id="problema" rows="4" placeholder="Resumen del problema con cifras (INEC, MAG, BCE…)"></textarea>
+<label for="pregunta">Pregunta de investigación</label>
+<input id="pregunta" placeholder="¿…?">
+</fieldset>
+<fieldset><legend>Objetivos</legend>
+<label for="og">Objetivo general</label>
+<textarea id="og" rows="2" placeholder="Verbo en infinitivo + variables + población + lugar"></textarea>
+<label for="oe">Objetivos específicos <span style="font-weight:400;color:var(--mut)">· uno por línea</span></label>
+<textarea id="oe" rows="3"></textarea>
+</fieldset>
+<fieldset><legend>Variables e hipótesis</legend>
+<div class="two">
+<div><label for="vi">Independiente</label><input id="vi" placeholder="Causa"></div>
+<div><label for="vd">Dependiente</label><input id="vd" placeholder="Efecto"></div>
+</div>
+<label for="hip">Hipótesis</label>
+<textarea id="hip" rows="2" placeholder="Opcional si el enfoque es cualitativo"></textarea>
+</fieldset>
+<fieldset><legend>Metodología</legend>
+<div class="two">
+<div><label for="enf">Enfoque</label>
+<select id="enf"><option value="">Elegir</option><option>Cuantitativo</option><option>Cualitativo</option><option>Mixto</option></select></div>
+<div><label for="alc">Alcance</label>
+<select id="alc"><option value="">Elegir</option><option>Exploratorio</option><option>Descriptivo</option><option>Correlacional</option><option>Explicativo</option></select></div>
+</div>
+<label for="pob">Población y muestra</label>
+<input id="pob" placeholder="Ej.: 120 productores; muestra de 92 (fórmula finita)">
+</fieldset>
+<fieldset><legend>Registro de uso · opcional</legend>
+<label for="carrera">Carrera o asignatura del docente</label>
+<input id="carrera" placeholder="Ej.: Economía · Titulación I" maxlength="80">
+</fieldset>
+<div class="bar1">
+<button type="button" id="ej">Usar ejemplo</button>
+<button type="button" id="lim" class="link">Limpiar</button>
+<button type="submit" class="pri">Revisar →</button>
+</div>
+<p class="priv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sin nombres ni datos personales. El texto del anteproyecto no sale de su navegador; solo se registra de forma anónima la fecha, la carrera, el enfoque y el puntaje.</p>
+</form>
+</section>
+
+<style>
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.ring{width:128px;height:128px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .tr{stroke:var(--line)}
+.ring .vl{stroke-linecap:round;transition:stroke-dashoffset .8s ease,stroke .3s}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:38px;line-height:1}
+.ring small{display:block;font:500 13px "Instrument Sans",sans-serif;color:var(--mut)}
+.verd{font-size:20px;font-weight:700;margin:0}
+.mini{display:grid;gap:7px;margin-top:12px}
+.mini div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.8em;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.mini span.t{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.mini span.t i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.mini b{color:var(--ink);text-align:end;font-weight:600}
+@media(max-width:520px){.score{grid-template-columns:1fr;justify-items:center;text-align:center}.mini{width:100%;text-align:start}}
+h3{font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h3 em{font-style:normal;font-size:13px;font-weight:600;background:var(--soft);color:var(--g);border-radius:99px;padding:1px 9px}
+ul.obs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.obs li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:11px 13px;border-radius:12px;background:var(--bg);font-size:15px}
+ul.obs li::before{content:"";width:10px;height:10px;border-radius:50%;margin:7px 0 0 4px;background:var(--c)}
+.ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{width:34%;color:var(--mut);font-weight:600}
+@media(max-width:520px){td{display:block;width:auto!important;padding:2px 0;border:0}tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}}
+.pend{color:var(--bad)}
+ul.obs li>div{display:grid;gap:6px}
+.val{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;color:var(--mut);min-height:32px;cursor:pointer}
+.val input{width:20px;height:20px;accent-color:var(--gb);margin:0}
+ul.obs li.off{opacity:.55}
+ul.obs li.off span{text-decoration:line-through}
+</style>
+<section id="s2" class="card hide">
+<div class="score">
+<div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="vl" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div><span id="pts">0<small>de 100</small></span></div></div>
+<div>
+<p class="verd" id="verd"></p>
+<div class="mini" id="mini"></div>
+</div>
+</div>
+<h3>Por corregir <em id="nbad">0</em></h3>
+<p class="sub" id="valtip">Usted decide: desmarque las observaciones que no apliquen y no irán en la retroalimentación.</p>
+<ul class="obs" id="obsBad"></ul>
+<details><summary>Lo que ya cumple <em id="nok" style="font-style:normal;font-size:13px;background:var(--soft);border-radius:99px;padding:1px 9px">0</em></summary><ul class="obs" id="obsOk" style="margin-top:10px"></ul></details>
+<details><summary>Matriz de consistencia</summary><div id="mat"></div></details>
+<div class="bar1">
+<button type="button" class="link" data-go="1">← Editar</button>
+<button type="button" class="pri" data-go="3">Ver retroalimentación →</button>
+</div>
+</section>
+
+<style>
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0 14px}
+.seg button{padding:0 8px}
+.seg button{background:none;color:var(--mut);min-height:38px;border-radius:9px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.vline{font-size:14px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:0 0 12px}
+textarea.out{min-height:300px;font-size:15px;line-height:1.6;background:var(--bg)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+</style>
+<section id="s3" class="card hide">
+<div class="head"><h2>Retroalimentación</h2></div>
+<div class="seg" role="group" aria-label="Tipo de texto">
+<button type="button" data-out="fb" aria-pressed="true">Para el estudiante</button>
+<button type="button" data-out="pr" aria-pressed="false">Prompt para IA</button>
+</div>
+<p class="sub" id="outsub">Borrador para el estudiante: revíselo y edítelo antes de enviarlo.</p>
+<p class="vline" id="valid"></p>
+<textarea class="out" id="fb" aria-label="Retroalimentación para el estudiante"></textarea>
+<textarea class="out hide" id="pr" aria-label="Prompt para IA"></textarea>
+<div class="bar1">
+<button type="button" class="link" data-go="2">← Resultado</button>
+<button type="button" class="pri" id="copy">Copiar texto</button>
+</div>
+</section>
+</main>
+
+<style>
+footer{padding:26px 0 36px;font-size:13px;color:var(--mut)}
+footer details{border:0;padding:0;margin:0 0 10px}
+footer summary{font-size:14px}
+.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:10px 0 4px}
+.about p{margin:0;font-size:14px}
+.about b{color:var(--ink)}
+@media(max-width:520px){.about{grid-template-columns:1fr}}
+</style>
+<footer class="wrap">
+<details><summary>¿Cómo funciona?</summary>
+<div class="about">
+<p><b>Problema.</b> El docente revisa decenas de anteproyectos con errores repetidos: títulos sin lugar ni año, objetivos que son actividades, variables ausentes en la hipótesis.</p>
+<p><b>Revisión.</b> 15 verificaciones de metodología en cinco criterios: título, problema, objetivos, coherencia, hipótesis y método.</p>
+<p><b>Límites.</b> Revisa forma y coherencia, no la calidad científica. El puntaje orienta; decide el docente.</p>
+<p><b>Ética.</b> Estudiantes identificados solo con código (EST-01). El texto no sale del navegador; el registro de uso es anónimo (fecha, carrera, enfoque, puntaje y tiempo). El prompt de IA solo con casos anonimizados.</p>
+<p><b>Indicador de éxito.</b> La herramienta mide el tiempo de cada revisión (de pegar el anteproyecto a copiar la retroalimentación) y cuántas observaciones acepta la docente.</p>
+<p><b>Revisión humana.</b> La herramienta propone y la docente decide: cada observación se valida antes de enviarla y no se asigna nota.</p>
+<p><b>Declaración de uso de IA.</b> El código de esta página se desarrolló con apoyo de Claude (Anthropic). Las reglas de revisión, los textos y la validación de resultados son responsabilidad de la docente.</p>
+</div>
+</details>
+Layla Carolina Espín Esparza · Titulación I, Facultad de Economía Agrícola, Universidad Agraria del Ecuador · 2026 · Desarrollado con apoyo de IA (Claude).<span id="cnt"></span>
+</footer>
+
+<script>
+/* ===== CONFIGURACIÓN DEL REGISTRO =====
+   sheets: URL de tu Apps Script (termina en /exec)
+   goatcounter: tu código de GoatCounter (lo que va antes de .goatcounter.com) */
+const CONFIG={sheets:'',goatcounter:''};
+/* ===================================== */
+{
+const $=i=>document.getElementById(i);
+const F=['titulo','problema','pregunta','og','oe','vi','vd','hip','enf','alc','pob'];
+const EJ={
+titulo:'Incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao',
+problema:'Los pequeños productores de cacao enfrentan bajos precios en finca y altos costos de comercialización debido a la presencia de intermediarios. Muchos productores trabajan de forma individual y no acceden a certificaciones ni a mercados diferenciados, lo que reduce sus ingresos. Las asociaciones podrían mejorar el poder de negociación, pero no existe evidencia local sobre su efecto en la rentabilidad.',
+pregunta:'¿Cuál es la incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao?',
+og:'Mejorar la rentabilidad de los pequeños productores de cacao mediante la asociatividad.',
+oe:'Realizar encuestas a los productores de cacao.\nDescribir el nivel de asociatividad de los productores.\nCalcular los costos de producción e ingresos por hectárea.',
+vi:'Asociatividad',vd:'Rentabilidad',
+hip:'La asociatividad incide positivamente en la rentabilidad de los pequeños productores de cacao.',
+enf:'Cualitativo',alc:'Correlacional',pob:''};
+
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const words=s=>norm(s).match(/[a-zñ0-9]+/g)||[];
+const STOP=new Set('de la el los las en y o a un una unos unas del al por para con sin sobre entre su sus que se es como mas u e lo le les ante bajo desde hasta hacia segun durante mediante caso periodo ano anos nivel'.split(' '));
+const content=s=>[...new Set(words(s).filter(w=>w.length>3&&!STOP.has(w)))];
+const overlap=(a,b)=>{const A=content(a),B=new Set(content(b).map(w=>w.slice(0,6)));if(!A.length)return 0;return A.filter(w=>B.has(w.slice(0,6))).length/A.length};
+const LUG=/ecuador|guayas|los rios|el oro|manabi|santa elena|esmeraldas|pichincha|azuay|loja|canar|bolivar|chimborazo|cotopaxi|tungurahua|imbabura|carchi|sucumbios|orellana|napo|pastaza|morona|zamora|galapagos|milagro|guayaquil|daule|samborondon|naranjal|el triunfo|yaguachi|babahoyo|quevedo|vinces|ventanas|machala|pasaje|portoviejo|chone|el carmen|la troncal|marcelino|simon bolivar|balzar|palestina|salitre|canton|provincia|parroquia|recinto|comuna|zona|region/;
+const WEAK=['conocer','saber','entender','comprender','ver','estudiar','investigar','observar','explorar'];
+const PROP=['mejorar','solucionar','implementar','incrementar','aumentar','resolver','fortalecer','disminuir','reducir'];
+const ACT=['realizar','aplicar','hacer','encuestar','entrevistar','tabular','recopilar','recolectar','revisar','elaborar encuesta','visitar'];
+const QUANT=/\b(incidencia|relacion|efecto|impacto|influencia|rentabilidad|costos?|ingresos?|productividad|rendimientos?|correlacion|determinantes|elasticidad|precios?|eficiencia)\b/;
+const QUALOK=['comprender','explorar','interpretar','describir'];
+const first=s=>words(s)[0]||'';
+const isInf=w=>/(ar|er|ir)$/.test(w)&&w.length>3;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function get(){const d={};F.forEach(k=>d[k]=$(k).value.trim());return d}
+function set(d){F.forEach(k=>$(k).value=d[k]||'');save();prog()}
+function save(){try{localStorage.setItem('revisor-tit1',JSON.stringify(get()));localStorage.setItem('revisor-carrera',$('carrera').value);localStorage.setItem('revisor-codigo',$('codigo').value)}catch(e){}}
+function prog(){const n=F.filter(k=>$(k).value.trim()).length;$('prog').firstChild.textContent=`${n} de 11 `;$('progb').style.width=n/11*100+'%'}
+
+function revisar(d){
+const C=[{n:'Título',m:15,p:0},{n:'Problema',m:15,p:0},{n:'Objetivos',m:25,p:0},{n:'Coherencia',m:25,p:0},{n:'Hipótesis y método',m:20,p:0}];
+const O=[];const add=(ci,pts,ok,msgOk,msgBad,lvl)=>{if(ok){C[ci].p+=pts;O.push(['ok',msgOk])}else O.push([lvl||'bad',msgBad])};
+const cual=d.enf==='Cualitativo';
+const tw=words(d.titulo).length;
+add(0,5,tw>=10&&tw<=22,`Título con extensión adecuada (${tw} palabras).`,tw?`El título tiene ${tw} palabra${tw>1?'s':''}; se recomiendan entre 10 y 22.`:'Falta el título.','warn');
+add(0,5,LUG.test(norm(d.titulo)),'El título delimita el lugar de estudio.','El título no delimita el lugar (cantón, provincia o zona del Ecuador).');
+add(0,5,/\b(19|20)\d\d\b/.test(d.titulo),'El título delimita el período.','El título no indica el año o período de estudio.');
+const pw=words(d.problema).length;
+add(1,5,pw>=60,`El problema está desarrollado (${pw} palabras).`,`El planteamiento es breve (${pw} palabras); amplíe causas y efectos.`,'warn');
+add(1,5,/\d/.test(d.problema),'El problema se sustenta con cifras.','El problema no presenta cifras (INEC, MAG, BCE, ESPAC, FAO) que demuestren su magnitud.');
+const q=d.pregunta;
+add(1,5,/^¿.*\?$/.test(q)&&words(q).length>=6,'La pregunta de investigación está bien formulada.',q?'La pregunta debe abrir con «¿», cerrar con «?» y ser específica.':'Falta la pregunta de investigación.');
+const v=first(d.og);
+add(2,6,isInf(v),`El objetivo general inicia con verbo en infinitivo («${v}»).`,d.og?'El objetivo general debe iniciar con un verbo en infinitivo.':'Falta el objetivo general.');
+const vProp=PROP.includes(v),vWeak=WEAK.includes(v)&&!(cual&&QUALOK.includes(v));
+add(2,4,isInf(v)&&!vProp&&!vWeak,'El verbo del objetivo general es medible.',vProp?`«${v}» promete un resultado que la tesis no puede garantizar; use analizar, determinar, evaluar o estimar.`:vWeak?`«${v}» es poco medible; prefiera analizar, determinar, evaluar o estimar.`:'Revise el verbo del objetivo general.');
+const oe=d.oe.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+add(2,5,oe.length>=3&&oe.length<=4,`Hay ${oe.length} objetivos específicos.`,oe.length?`Hay ${oe.length} objetivo${oe.length>1?'s':''} específico${oe.length>1?'s':''}; se recomiendan 3 o 4.`:'Faltan los objetivos específicos.',oe.length?'warn':'bad');
+if(oe.length){
+const noInf=oe.filter(o=>!isInf(first(o)));
+add(2,5,!noInf.length,'Todos los específicos inician con infinitivo.',`${noInf.length} objetivo(s) específico(s) no inician con infinitivo.`);
+const acts=oe.filter(o=>ACT.some(a=>norm(o).startsWith(a)));
+add(2,5,!acts.length,'Los específicos son logros, no actividades.',`Es una actividad, no un objetivo: «${acts.join('», «')}». Reformule como resultado (p. ej., «Caracterizar…», «Estimar…»).`);
+}
+const tOg=overlap(d.titulo,d.og);
+add(3,10,tOg>=.5,`El título y el objetivo general coinciden (${Math.round(tOg*100)} %).`,`El título y el objetivo general comparten solo el ${Math.round(tOg*100)} % de términos clave; deben expresar lo mismo.`,tOg>=.3?'warn':'bad');
+const vars=[d.vi,d.vd].filter(Boolean);
+const inOg=vars.filter(x=>overlap(x,d.og)>=.5);
+if(cual&&vars.length<2)add(3,8,true,'Enfoque cualitativo: trabaja con categorías; las variables son opcionales.','');
+else add(3,8,vars.length===2&&inOg.length===2,'Ambas variables aparecen en el objetivo general.',vars.length<2?'Defina la variable independiente y la dependiente.':`Variable ausente en el objetivo general: ${vars.filter(x=>!inOg.includes(x)).join(', ')}.`);
+const pOg=overlap(d.pregunta,d.og);
+add(3,7,pOg>=.5,'La pregunta y el objetivo general son coherentes.',`La pregunta y el objetivo general comparten solo el ${Math.round(pOg*100)} % de términos; el objetivo debe responder la pregunta.`,'warn');
+const inHip=vars.filter(x=>overlap(x,d.hip)>=.5);
+if(cual)add(4,8,true,'Enfoque cualitativo: la hipótesis es opcional.','');
+else if(d.hip&&vars.length===2&&inHip.length===1){C[4].p+=4;O.push(['warn',`La hipótesis no nombra «${vars.find(x=>!inHip.includes(x))}»; verifique que incluya esa variable o sus dimensiones.`])}
+else add(4,8,d.hip&&vars.length===2&&inHip.length===2,'La hipótesis relaciona ambas variables.',!d.hip?'Falta la hipótesis (necesaria en enfoque cuantitativo o mixto).':vars.length<2?'Defina ambas variables para contrastarlas en la hipótesis.':'La hipótesis no menciona las variables definidas.');
+const altoQ=['Correlacional','Explicativo'].includes(d.alc),txtQ=QUANT.test(norm(d.titulo+' '+d.og));
+add(4,6,!!d.enf&&!!d.alc&&!(cual&&(altoQ||txtQ)),`Enfoque ${d.enf.toLowerCase()} y alcance ${d.alc.toLowerCase()} consistentes.`,!d.enf||!d.alc?'Indique el enfoque y el alcance.':altoQ?`Un alcance ${d.alc.toLowerCase()} exige medir variables, pero el enfoque es cualitativo. Considere cuantitativo o mixto.`:'El título u objetivo mide indicadores económicos (rentabilidad, costos, relación…), pero el enfoque es cualitativo. Considere cuantitativo o mixto.');
+add(4,6,words(d.pob).length>=4,'Población y muestra definidas.','Falta definir la población y la muestra (fórmula o criterio de muestreo).');
+return{C,O,total:C.reduce((a,c)=>a+c.p,0)};
+}
+
+const col=p=>p>=.8?'ok':p>=.5?'warn':'bad';
+function pintar(d,r){
+const vd=r.total>=85?'Listo para aprobar con ajustes menores':r.total>=60?'Aprobable con correcciones':'Requiere reformulación';
+const c=col(r.total/100);
+$('pts').innerHTML=r.total+'<small>de 100</small>';
+$('arc').style.stroke=`var(--${c})`;
+$('arc').style.strokeDashoffset=326.7*(1-r.total/100);
+$('verd').textContent=vd;$('verd').style.color=`var(--${c})`;
+$('mini').innerHTML=r.C.map(x=>{const p=x.p/x.m;return `<div><span>${x.n}</span><span class="t"><i style="width:${p*100}%;background:var(--${col(p)})"></i></span><b>${x.p}/${x.m}</b></div>`}).join('');
+const bad=r.O.filter(o=>o[0]!=='ok').sort((a,b)=>a[0]==='bad'?-1:b[0]==='bad'?1:0),ok=r.O.filter(o=>o[0]==='ok');
+S={d,r,vd,bad,ok,off:new Set()};
+$('nbad').textContent=bad.length;$('nok').textContent=ok.length;
+$('valtip').classList.toggle('hide',!bad.length);
+$('obsBad').innerHTML=bad.length?bad.map((o,i)=>`<li class="${o[0]}"><div><span>${esc(o[1])}</span><label class="val"><input type="checkbox" data-i="${i}" checked> Observación válida</label></div></li>`).join(''):'<li class="ok">Sin correcciones pendientes.</li>';
+$('obsOk').innerHTML=ok.map(o=>`<li class="ok">${esc(o[1])}</li>`).join('');
+const oe=d.oe.split(/\n+/).filter(s=>s.trim());
+const rows=[['Pregunta',d.pregunta],['Objetivo general',d.og],...oe.map((o,i)=>['Específico '+(i+1),o]),['Hipótesis',d.hip],['Variables',[d.vi,d.vd].filter(Boolean).join(' → ')],['Metodología',[d.enf,d.alc,d.pob].filter(Boolean).join(' · ')]];
+$('mat').innerHTML=`<table><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]?esc(r[1]):'<span class="pend">Pendiente</span>'}</td></tr>`).join('')}</tbody></table>`;
+textos();
+}
+
+let S=null;
+function textos(){
+if(!S)return;
+const {d,r,vd,bad,ok,off}=S,cod=$('codigo').value.trim()||'EST-01';
+const acep=bad.filter((o,i)=>!off.has(i));
+const corr=acep.map(o=>'• '+o[1]),fort=ok.slice(0,4).map(o=>'• '+o[1]);
+$('fb').value=`Estimado(a) estudiante (código ${cod}):\n\nSe revisó su anteproyecto «${d.titulo||'sin título'}». Puntaje de coherencia: ${r.total}/100 (${vd.toLowerCase()}).\n\nFortalezas:\n${fort.join('\n')||'• Por identificar.'}\n\nAspectos por corregir:\n${corr.join('\n')||'• Ninguno en esta revisión.'}\n\nPresente la versión corregida en la próxima tutoría.\n\nAtentamente,\nDocente de Titulación I`;
+$('pr').value=`QUIÉN ERES
+Eres docente experto en metodología de la investigación de la carrera de Economía, Facultad de Economía Agrícola (líneas: gestión empresarial y agronegocio). Revisas anteproyectos de titulación de estudiantes de octavo semestre.
+
+QUÉ DEBES HACER
+Revisa la coherencia del anteproyecto anonimizado (código ${cod}) entre título, problema, pregunta, objetivos, variables, hipótesis y metodología. Parte de las observaciones que la docente ya validó y agrega solo las que falten. No asignes nota: la decisión final es de la docente. No inventes datos ni referencias; si sugieres una fuente, indica que debe verificarse.
+
+EJEMPLO DE BUENA CORRECCIÓN
+Antes: «Mejorar la rentabilidad de los productores mediante la asociatividad.»
+Después: «Determinar la incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao del cantón Milagro, 2025.»
+Por qué: «mejorar» promete un resultado que la tesis no puede garantizar; «determinar» es medible y el objetivo ahora delimita lugar y tiempo.
+
+FORMATO DE RESPUESTA
+- nivel_general: Excelente, Bueno, En desarrollo o Inicial.
+- fortalezas: 2 o 3, citando partes del anteproyecto.
+- mejoras: 3 a 5; cada una con el elemento, el problema y una redacción mejorada.
+- retroalimentacion: un párrafo de máximo 120 palabras dirigido al estudiante, con trato de usted, respetuoso y motivador.
+
+ANTEPROYECTO
+Título: ${d.titulo}
+Problema: ${d.problema}
+Pregunta: ${d.pregunta}
+Objetivo general: ${d.og}
+Objetivos específicos:
+${d.oe}
+Variable independiente: ${d.vi}
+Variable dependiente: ${d.vd}
+Hipótesis: ${d.hip}
+Enfoque y alcance: ${d.enf} / ${d.alc}
+Población y muestra: ${d.pob}
+
+OBSERVACIONES VALIDADAS POR LA DOCENTE
+${corr.join('\n')||'• Ninguna.'}`;
+validLine();
+}
+let t0=Date.now(),tFin=null;
+const reloj=()=>{const s=Math.round(((tFin||Date.now())-t0)/1000);return `${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`};
+function validLine(){
+if(!S)return;const n=S.bad.length,a=n-S.off.size;
+$('valid').innerHTML=`<b>Validación docente:</b> ${a} de ${n} observaciones aceptadas · <b>Tiempo de esta revisión:</b> ${reloj()}`;
+}
+function reiniciar(){t0=Date.now();tFin=null}
+$('obsBad').addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.dataset.i==null||!S)return;const i=+c.dataset.i;c.checked?S.off.delete(i):S.off.add(i);c.closest('li').classList.toggle('off',!c.checked);textos()});
+$('codigo').addEventListener('input',()=>{const v=$('codigo').value.trim();$('codaviso').classList.toggle('hide',!/[a-záéíóúñ]{3,}\s+[a-záéíóúñ]{3,}/i.test(v));textos()});
+
+let revisado=false;
+const pocos=()=>F.filter(k=>$(k).value.trim()).length<3;
+function avisar(){const m=$('aviso');m.classList.remove('hide');const e=F.map($).find(x=>!x.value.trim());e&&e.focus()}
+function nueva(){const d=get(),r=revisar(d);pintar(d,r);registrar('Revisión',d,r);revisado=true}
+function go(n){
+if(n>1&&pocos()){go(1);avisar();return}
+$('aviso').classList.add('hide');
+if(n>1&&!revisado)nueva();
+if(n===3)validLine();
+[1,2,3].forEach(i=>{$('s'+i).classList.toggle('hide',i!==n);const b=document.querySelector(`.steps [data-go="${i}"]`);b.toggleAttribute('aria-current',i===n);if(i===n)b.setAttribute('aria-current','step');b.classList.toggle('done',i<n)});
+scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+$('f').addEventListener('submit',e=>{e.preventDefault();if(pocos())return avisar();save();nueva();go(2)});
+$('f').addEventListener('input',e=>{if(e.target.id==='codigo'||e.target.id==='carrera')return;if(tFin)reiniciar();save();prog();revisado=false});
+$('f').addEventListener('change',e=>{if(e.target.id!=='codigo'&&e.target.id!=='carrera')revisado=false});
+$('ej').addEventListener('click',()=>{set(EJ);$('codigo').value='EST-01';revisado=false;reiniciar()});
+$('lim').addEventListener('click',()=>{set({});$('codigo').value='';revisado=false;reiniciar();$('codigo').focus()});
+let out='fb';
+document.querySelectorAll('[data-out]').forEach(b=>b.addEventListener('click',()=>{out=b.dataset.out;document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fb').classList.toggle('hide',out!=='fb');$('pr').classList.toggle('hide',out!=='pr');$('outsub').textContent=out==='fb'?'Borrador para el estudiante: revíselo y edítelo antes de enviarlo.':'Instrucción estructurada (quién, qué, ejemplo y formato). Péguela en Claude, Gemini o ChatGPT y verifique lo que responda.'}));
+$('copy').addEventListener('click',async()=>{const o=out,t=$(o),b=$('copy');if(!tFin)tFin=Date.now();validLine();try{await navigator.clipboard.writeText(t.value);b.textContent='¡Copiado!'}catch(e){t.focus();t.select();b.textContent='Texto seleccionado'}setTimeout(()=>b.textContent='Copiar texto',1800);if(S)registrar(o==='fb'?'Retroalimentación copiada':'Prompt IA copiado',S.d,S.r)});
+
+function registrar(tipo,d,r){
+if(!CONFIG.sheets)return;
+const v=r.total>=85?'Listo':r.total>=60?'Aprobable con correcciones':'Requiere reformulación';
+const n=S?S.bad.length:r.O.filter(o=>o[0]!=='ok').length,off=S?S.off.size:0;
+const body=JSON.stringify({tipo,carrera:$('carrera').value.trim(),enfoque:d.enf,alcance:d.alc,puntaje:r.total,veredicto:v,correcciones:n,aceptadas:n-off,descartadas:off,minutos:tipo==='Revisión'?'':+(((tFin||Date.now())-t0)/60000).toFixed(1),ejemplo:d.titulo===EJ.titulo?'Sí':'No'});
+try{fetch(CONFIG.sheets,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body}).then(contar).catch(()=>{})}catch(e){}
+}
+function contar(){
+if(!CONFIG.sheets)return;
+try{fetch(CONFIG.sheets).then(x=>x.json()).then(j=>{if(Number.isFinite(j.total))$('cnt').textContent=` · Revisiones registradas: ${j.total}`}).catch(()=>{})}catch(e){}
+}
+contar();
+if(CONFIG.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.goatcounter}.goatcounter.com/count`;document.body.appendChild(g)}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('revisor-tit1'))}catch(e){}
+try{$('carrera').value=localStorage.getItem('revisor-carrera')||'';$('codigo').value=localStorage.getItem('revisor-codigo')||'EST-01'}catch(e){$('codigo').value='EST-01'}
+set(saved&&Object.values(saved).some(Boolean)?saved:EJ);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
