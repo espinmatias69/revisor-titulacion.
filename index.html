@@ -291,7 +291,7 @@ const words=s=>norm(s).match(/[a-zñ0-9]+/g)||[];
 const STOP=new Set('de la el los las en y o a un una unos unas del al por para con sin sobre entre su sus que se es como mas u e lo le les ante bajo desde hasta hacia segun durante mediante caso periodo ano anos nivel'.split(' '));
 const content=s=>[...new Set(words(s).filter(w=>w.length>3&&!STOP.has(w)))];
 const overlap=(a,b)=>{const A=content(a),B=new Set(content(b).map(w=>w.slice(0,6)));if(!A.length)return 0;return A.filter(w=>B.has(w.slice(0,6))).length/A.length};
-const LUG=/ecuador|guayas|los rios|el oro|manabi|santa elena|esmeraldas|pichincha|azuay|loja|canar|bolivar|chimborazo|cotopaxi|tungurahua|imbabura|carchi|sucumbios|orellana|napo|pastaza|morona|zamora|galapagos|milagro|guayaquil|daule|samborondon|naranjal|el triunfo|yaguachi|babahoyo|quevedo|vinces|ventanas|machala|pasaje|portoviejo|chone|el carmen|la troncal|marcelino|simon bolivar|balzar|palestina|salitre|canton|provincia|parroquia|recinto|comuna|zona|region/;
+const LUG=/ecuador|ecuatorian|guayas|los rios|el oro|manabi|santa elena|esmeraldas|pichincha|azuay|loja|canar|bolivar|chimborazo|cotopaxi|tungurahua|imbabura|carchi|sucumbios|orellana|napo|pastaza|morona|zamora|galapagos|milagro|guayaquil|daule|samborondon|naranjal|el triunfo|yaguachi|babahoyo|quevedo|vinces|ventanas|machala|pasaje|portoviejo|chone|el carmen|la troncal|marcelino|simon bolivar|balzar|palestina|salitre|canton|provincia|parroquia|recinto|comuna|zona|region/;
 const POB=/productor|agricultor|empresa|negocio|comerciante|hogar|familia|socio|asociaci|cooperativ|trabajador|consumidor|poblacion|finca|exportador|emprendedor|mujeres|habitantes|estudiantes|pymes|microempresa|ganader|pescador|camaron|bananer|cacaoter|arrocer|clientes|usuarios/;
 const VERBOS=new Set('adquirir calcular citar clarificar definir describir enumerar fijar formular identificar localizar mostrar nombrar registrar relatar seleccionar senalar subrayar comprar confeccionar determinar diferenciar discutir distinguir explicar fundamentar generalizar ilustrar inferir interpretar justificar reconocer relacionar replantear representar reproducir resumir revisar aplicar comparar demostrar desarrollar disenar efectuar ejemplificar ensayar escoger experimentar modificar organizar practicar realizar reestructurar probar sintetizar usar utilizar aclarar analizar contrastar criticar debatir descubrir desglosar diagramar enfocar examinar inspeccionar inventar investigar observar categorizar clasificar coleccionar compilar concebir concluir constituir construir deducir elaborar fabricar idear preparar producir proponer reconstruir evaluar estimar medir caracterizar cuantificar establecer conocer mejorar valorar diagnosticar plantear verificar estudiar comprender explorar validar encuestar entrevistar tabular recopilar recolectar'.split(' '));
 const WEAK=['conocer','saber','entender','comprender','ver','estudiar','investigar','observar','explorar'];
@@ -337,15 +337,15 @@ add('tit',1,tw&&!abrev.length,'El título no usa abreviaturas.',`Evite abreviatu
 
 /* 1.1 Antecedentes */
 const np=parrafos(d.ante);
-if(np>=6&&np<=8)add('ant',3,true,`Antecedentes con ${np} párrafos (la guía pide de 6 a 8).`);
+if(!d.ante.trim()){}else if(np>=6&&np<=8)add('ant',3,true,`Antecedentes con ${np} párrafos (la guía pide de 6 a 8).`);
 else if(np>=4&&np<=10)part('ant',1,`Los antecedentes tienen ${np} párrafos; la guía pide de 6 a 8.`);
 else add('ant',3,false,'',np?`Los antecedentes tienen ${np} ${pl(np,'párrafo','párrafos')}; la guía pide de 6 a 8 con estudios relacionados.`:'Faltan los antecedentes del problema (1.1).');
-const ct=citas(d.ante);
+const ct=citas(d.ante);if(!d.ante.trim()){O.push(['bad','Faltan los antecedentes del problema (1.1): de 6 a 8 párrafos con estudios relacionados y citas APA.','ant'])}else{
 if(ct.length>=3)add('ant',3,true,`Los antecedentes citan ${ct.length} estudios en formato autor-año.`);
 else if(ct.length)part('ant',1,`Solo ${ct.length} ${pl(ct.length,'cita','citas')} en los antecedentes; cite más estudios relacionados en formato APA (Autor, año).`);
 else add('ant',3,false,'','Los antecedentes no tienen citas en formato APA (Autor, año).');
 const rec=ct.filter(y=>y>=año-5).length;
-add('ant',2,rec>0,`Incluye ${rec} ${pl(rec,'cita reciente','citas recientes')} (últimos cinco años).`,ct.length?`Ninguna cita es de los últimos cinco años (${año-5} en adelante); actualice los antecedentes.`:'Sin citas recientes (últimos cinco años).',ct.length?'warn':'bad');
+add('ant',2,rec>0,`Incluye ${rec} ${pl(rec,'cita reciente','citas recientes')} (últimos cinco años).`,ct.length?`Ninguna cita es de los últimos cinco años (${año-5} en adelante); actualice los antecedentes.`:'Sin citas recientes (últimos cinco años).',ct.length?'warn':'bad');}
 
 /* 1.2 Problema */
 const pw=words(d.plan).length;
@@ -353,7 +353,7 @@ if(pw>=80)add('pro',3,true,`El planteamiento está desarrollado (${pw} palabras)
 else if(pw>=40)part('pro',1,`El planteamiento es breve (${pw} palabras); describa el contexto, las causas y los efectos.`);
 else add('pro',3,false,'',pw?`El planteamiento es muy breve (${pw} palabras).`:'Falta el planteamiento del problema (1.2.1).');
 const MES='enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre';
-const dy=[...norm(d.plan).matchAll(new RegExp('(?:\\ben|\\ba|\\bde|\\bal|\\bhasta)\\s+(?:(?:'+MES+')\\s+(?:de\\s+|del\\s+)?)?((?:19|20)\\d{2})(?![\\d-])','g'))].filter(m=>!/-\s*$/.test(norm(d.plan).slice(0,m.index+m[0].length-m[1].length))).map(m=>+m[1]);
+const dy=[...d.plan.matchAll(/(?<![\d–-])((?:19|20)\d{2})(?![\d–-])/g)].map(m=>+m[1]);
 const dMax=dy.length?Math.max(...dy):null;
 if(!/\d/.test(d.plan))add('pro',3,false,'','El planteamiento no presenta cifras (INEC, MAG, BCE, ESPAC, FAO) que demuestren la magnitud del problema.');
 else if(dMax&&dMax<año-2)part('pro',2,`Las cifras del planteamiento son de ${dMax}; actualícelas con datos de ${año-2} o posteriores para mostrar la magnitud actual del problema.`);
@@ -400,6 +400,7 @@ const pOg=overlap(d.preg,d.og);
 add('coh',4,pOg>=.5,'La pregunta y el objetivo general son coherentes.',`La pregunta y el objetivo general comparten solo el ${Math.round(pOg*100)} % de términos; el objetivo debe responder la pregunta.`,'warn');
 const inOg=vars.filter(x=>overlap(x,d.og)>=.5);
 if(cualOK&&vars.length<2)add('coh',4,true,'Enfoque cualitativo: trabaja con categorías; las variables son opcionales.');
+else if(!altoQ&&vars.length<2&&d.alc)add('coh',4,true,`Alcance ${d.alc.toLowerCase()}: no requiere distinguir variable independiente y dependiente (guía, 3.2).`);
 else add('coh',4,vars.length===2&&inOg.length===2,'Ambas variables aparecen en el objetivo general.',vars.length<2?'Defina la variable independiente y la dependiente (1.8).':`Variable ausente en el objetivo general: ${vars.filter(x=>!inOg.includes(x)).join(', ')}.`);
 
 /* 1.6 Hipótesis según el alcance */
@@ -414,13 +415,13 @@ else add('hip',8,!!d.hip&&vars.length===2&&inHip.length===2,`Hipótesis ${d.alc=
 const multiVI=/,| y /.test(norm(d.vi));
 if(altoQ&&multiVI&&d.hip&&!/h1a|h1\.1|h1 a/.test(norm(d.hip)))nota('hip','Sugerencia: con varias variables independientes, plantee una hipótesis por variable (H1a, H1b, H1c) para contrastar cada coeficiente.');
 /* 1.7 Aporte */
-const ap=norm(d.aporte);
+const ap=norm(d.aporte);if(!d.aporte.trim())O.push(['bad','Falta el aporte teórico y práctico (1.7).','apo']);else{
 add('apo',3,/teoric|teoria|conocimiento|literatura|evidencia/.test(ap),'Expone el aporte teórico.',d.aporte?'Falta el aporte teórico: qué conocimiento genera, reformula o ratifica el estudio.':'Falta el aporte teórico y práctico (1.7).');
-add('apo',3,/practic|aplica|benefici|politica|decision|insumo|servira|productores|empresas/.test(ap),'Expone el aporte práctico y sus beneficiarios.',d.aporte?'Falta el aporte práctico: cómo se aplicará y quiénes se beneficiarán.':'Falta el aporte práctico.',d.aporte?'warn':'bad');
+add('apo',3,/practic|aplica|benefici|politica|decision|insumo|servira|productores|empresas/.test(ap),'Expone el aporte práctico y sus beneficiarios.',d.aporte?'Falta el aporte práctico: cómo se aplicará y quiénes se beneficiarán.':'Falta el aporte práctico.',d.aporte?'warn':'bad');}
 
 /* 1.8 Propuesta metodológica */
 add('met',3,!!d.enf&&!!d.alc&&!(cual&&(altoQ||txtQ)),`Enfoque ${d.enf.toLowerCase()} y alcance ${d.alc.toLowerCase()} consistentes.`,!d.enf||!d.alc?'Indique el enfoque y el alcance.':altoQ?`Un alcance ${d.alc.toLowerCase()} exige medir variables, pero el enfoque es cualitativo. Considere cuantitativo o mixto.`:'El título u objetivo mide indicadores económicos (rentabilidad, costos, relación…), pero el enfoque es cualitativo. Considere cuantitativo o mixto.');
-add('met',2,cualOK||vars.length===2,cualOK?'Enfoque cualitativo: las variables son opcionales.':'Las variables de estudio están definidas.','La propuesta metodológica debe mencionar las variables de estudio.');
+add('met',2,cualOK||vars.length===2||(!altoQ&&!!d.alc),cualOK?'Enfoque cualitativo: las variables son opcionales.':vars.length===2?'Las variables de estudio están definidas.':'Alcance descriptivo o exploratorio: las variables se describen sin distinguir causa y efecto.','La propuesta metodológica debe mencionar las variables de estudio (independiente y dependiente).');
 const t=norm(d.tec),tw2=words(d.tec).length,tq=/encuesta|cuestionario|estadist|regresion|correlacion|datos secundarios|base de datos|ficha|registro|anova|chi|indicador|costos/.test(t),tl=/entrevista|grupo focal|grupos focales|observacion|historia|documental|notas de campo/.test(t);
 const tOk=cual?tl:d.enf==='Mixto'?(tq||tl):tq;
 if(!tw2)add('met',3,false,'','Faltan las técnicas de recolección y análisis (1.8).');
@@ -540,7 +541,9 @@ d.enf=/enfoque mixto/.test(all)?'Mixto':/enfoque cualitativo/.test(all)?'Cualita
 const al=all.match(/alcance (exploratorio|descriptivo|correlacional|explicativo)/);d.alc=al?al[1][0].toUpperCase()+al[1].slice(1):'';
 const tt=(d.titulo||'').toLowerCase();
 const mv=tt.match(/(?:incidencia|efecto|impacto|influencia)\s+de(?:l| la| los| las)?\s+(.+?)\s+(?:en|sobre)\s+(?:la |el |los |las )?(.+?)(?:\s+(?:de los|de las|en el|en la|en los|en las)\s+.*)?$/)||tt.match(/relaci[oó]n entre\s+(?:la |el )?(.+?)\s+y\s+(?:la |el )?(.+?)(?:\s+(?:de los|de las|del|de la|en)\s+.*)?$/);
-if(mv){const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);d.vi=cap(mv[1]);d.vd=cap(mv[2])}
+const mv2=!mv&&tt.match(/^(?:la |el )?([a-záéíóúñ ]+?)\s+y\s+(?:la |el )?([a-záéíóúñ ]+?)\s+(?:de los|de las|en el|en la|en los|en las|del|de)\s+/);
+const corto=m=>m&&m[1].split(' ').length<=4&&m[2].split(' ').length<=4;
+if(mv||corto(mv2)){const m2=mv||mv2,cap=x=>x.charAt(0).toUpperCase()+x.slice(1);d.vi=cap(m2[1]);d.vd=cap(m2[2])}
 const vdm=all.match(/variable dependiente (?:sera|es|corresponde a)\s+(?:la |el )?([a-zñ ]+?)(?:,|\.|;| medida)/);if(vdm&&!d.vd)d.vd=vdm[1];
 return {d,n:seen.length};
 }
