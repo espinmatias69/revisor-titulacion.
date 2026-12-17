@@ -72,6 +72,8 @@ textarea{resize:vertical;min-height:52px}
 .bar1 .pri{margin-inline-start:auto}
 .priv{font-size:13px;color:var(--mut);margin:14px 0 0;display:flex;gap:8px;align-items:flex-start}
 .priv svg{flex:none;margin-top:2px}
+details.todo{margin:14px 0 0;border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px}
+details.todo summary{color:var(--g)}
 .alert{background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:12px;padding:10px 13px;font-size:15px;margin:8px 0 0}
 @media(max-width:600px){.bar1{position:sticky;bottom:0;background:var(--card);margin-inline:-22px;padding:12px 22px;z-index:2}.bar1 .pri{flex:1 1 100%;order:-1}}
 </style>
@@ -80,6 +82,11 @@ textarea{resize:vertical;min-height:52px}
 <div class="head"><h2>Pegue la sinopsis</h2><span class="prog" id="prog">0 de 15<i><s id="progb" style="width:0"></s></i></span></div>
 <p class="tip">Copie cada sección del documento del estudiante, en el orden de la guía. Hay un ejemplo cargado para probar.</p>
 <p id="aviso" class="alert hide" role="alert">Complete al menos tres secciones (por ejemplo, título, pregunta y objetivo general) para revisar.</p>
+<details class="todo" id="todobox"><summary>Pegar la sinopsis completa y repartirla automáticamente</summary>
+<p class="sub" style="margin-top:8px">Copie todo el texto del documento (Ctrl+A, Ctrl+C) y péguelo aquí. Se reparte según los títulos de la guía (1.1 a 1.8). Revise cada campo después y borre el nombre del estudiante si aparece.</p>
+<textarea id="todo" rows="6" aria-label="Sinopsis completa" placeholder="Pegue aquí la sinopsis completa"></textarea>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button type="button" id="repartir">Repartir en secciones</button><span id="repmsg" class="sub" style="margin:0" role="status"></span></div>
+</details>
 <form id="f">
 <fieldset><legend>Portada y caso anonimizado</legend>
 <div class="two">
@@ -345,11 +352,19 @@ const pw=words(d.plan).length;
 if(pw>=80)add('pro',3,true,`El planteamiento está desarrollado (${pw} palabras).`);
 else if(pw>=40)part('pro',1,`El planteamiento es breve (${pw} palabras); describa el contexto, las causas y los efectos.`);
 else add('pro',3,false,'',pw?`El planteamiento es muy breve (${pw} palabras).`:'Falta el planteamiento del problema (1.2.1).');
-add('pro',3,/\d/.test(d.plan),'El planteamiento se sustenta con cifras.','El planteamiento no presenta cifras (INEC, MAG, BCE, ESPAC, FAO) que demuestren la magnitud del problema.');
+const MES='enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre';
+const dy=[...norm(d.plan).matchAll(new RegExp('(?:\\ben|\\ba|\\bde|\\bal|\\bhasta)\\s+(?:(?:'+MES+')\\s+(?:de\\s+|del\\s+)?)?((?:19|20)\\d{2})(?![\\d-])','g'))].filter(m=>!/-\s*$/.test(norm(d.plan).slice(0,m.index+m[0].length-m[1].length))).map(m=>+m[1]);
+const dMax=dy.length?Math.max(...dy):null;
+if(!/\d/.test(d.plan))add('pro',3,false,'','El planteamiento no presenta cifras (INEC, MAG, BCE, ESPAC, FAO) que demuestren la magnitud del problema.');
+else if(dMax&&dMax<año-2)part('pro',2,`Las cifras del planteamiento son de ${dMax}; actualícelas con datos de ${año-2} o posteriores para mostrar la magnitud actual del problema.`);
+else add('pro',3,true,'El planteamiento se sustenta con cifras.');
 add('pro',3,/^¿.*\?$/.test(d.preg)&&words(d.preg).length>=6,'La formulación es una pregunta bien construida.',d.preg?'La formulación (1.2.2) debe ser una pregunta que abra con «¿» y cierre con «?».':'Falta la formulación del problema (1.2.2).');
 if(altoQ)add('pro',3,!!d.vi&&overlap(d.vi,d.preg)>=.5,'La pregunta incluye la variable independiente, como pide la guía en estudios correlacionales o explicativos.',d.vi?`En un estudio ${d.alc.toLowerCase()}, la pregunta debe incluir la variable independiente («${d.vi}»).`:'Defina la variable independiente para incluirla en la pregunta.');
 else add('pro',3,!!d.preg,'La pregunta es acorde al alcance.','Falta la pregunta de investigación.');
 
+const nota=(k,msg)=>O.push(['warn',msg,k]);
+const npreg=(d.preg.match(/¿/g)||[]).length,noe=d.oe.split(/\n+/).filter(x=>x.trim()).length;
+if(altoQ&&npreg===1&&noe>=3)nota('pro','Sugerencia: sistematice el problema con una pregunta específica por cada objetivo específico.');
 /* 1.3 Justificación */
 const jw=words(d.just).length;
 if(jw>=60)add('jus',3,true,`La justificación está desarrollada (${jw} palabras).`);
@@ -396,6 +411,8 @@ else if(d.alc==='Descriptivo')add('hip',8,true,'Estudio descriptivo: la hipótes
 else if(d.hip&&vars.length===2&&inHip.length===1)part('hip',4,`La hipótesis no nombra «${vars.find(x=>!inHip.includes(x))}»; verifique que incluya esa variable o sus dimensiones.`);
 else add('hip',8,!!d.hip&&vars.length===2&&inHip.length===2,`Hipótesis ${d.alc==='Explicativo'?'causal':'correlacional'} que relaciona ambas variables.`,!d.hip?`Un estudio ${d.alc.toLowerCase()} requiere hipótesis ${d.alc==='Explicativo'?'causal':'correlacional'} (guía, 1.6).`:vars.length<2?'Defina ambas variables para contrastarlas en la hipótesis.':'La hipótesis no menciona las variables definidas.');
 
+const multiVI=/,| y /.test(norm(d.vi));
+if(altoQ&&multiVI&&d.hip&&!/h1a|h1\.1|h1 a/.test(norm(d.hip)))nota('hip','Sugerencia: con varias variables independientes, plantee una hipótesis por variable (H1a, H1b, H1c) para contrastar cada coeficiente.');
 /* 1.7 Aporte */
 const ap=norm(d.aporte);
 add('apo',3,/teoric|teoria|conocimiento|literatura|evidencia/.test(ap),'Expone el aporte teórico.',d.aporte?'Falta el aporte teórico: qué conocimiento genera, reformula o ratifica el estudio.':'Falta el aporte teórico y práctico (1.7).');
@@ -498,6 +515,41 @@ $('obsBad').addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.data
 $('fmt').addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.dataset.f==null||!S)return;const i=+c.dataset.f;c.checked?S.fmt.add(i):S.fmt.delete(i);textos()});
 $('codigo').addEventListener('input',()=>{const v=$('codigo').value.trim();$('codaviso').classList.toggle('hide',!/[a-záéíóúñ]{3,}\s+[a-záéíóúñ]{3,}/i.test(v));textos()});
 
+const SEC=[['ante',/antecedentes/],['plan',/planteamiento del problema/],['preg',/formulacion del problema/],['just',/justificacion/],['delim',/delimitacion/],['og',/objetivo general/],['oe',/objetivos especificos/],['hip',/hipotesis|idea (a|de) defender/],['aporte',/aporte teorico/],['tec',/propuesta metodologica|metodologia/]];
+const NEUT=/^(\d+\.?\s*)?(introduccion|indice( general)?|objetivos|planteamiento y formulacion del problema)$/;
+const FIN=/^(bibliografia|referencias|anexos|apendices|cronograma)/;
+function repartir(txt){
+const L=txt.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+const out={},seen=[];let cur=null;
+for(const l of L){
+ const n=norm(l).replace(/^[\d.\s]+/,'').replace(/[:.]$/,'').trim();
+ const esTit=l.length<=80&&!/\d\s*$/.test(l)&&/^[\d.\s]*[a-záéíóúñ]/i.test(l);
+ if(esTit&&FIN.test(n)){cur=null;continue}
+ if(esTit&&NEUT.test(n)){cur=null;continue}
+ const m=esTit&&SEC.find(([k,r])=>r.test(n)&&n.split(' ').length<=7);
+ if(m){cur=m[0];out[cur]=[];if(!seen.includes(cur))seen.push(cur);continue}
+ if(cur)out[cur].push(l);
+}
+const d={};
+for(const k in out){const sep=k==='preg'||k==='og'||k==='delim'?' ':'\n';d[k]=out[k].join(sep).trim()}
+if(d.oe)d.oe=d.oe.split('\n').map(x=>x.replace(/^[\s•\-–·*\d.)]+/,'')).join('\n');
+const i1=L.findIndex(l=>/tema:?$/i.test(norm(l))||/requisito previo/i.test(norm(l))),i2=L.findIndex(l=>/^proponente|^autor/i.test(norm(l)));
+if(i1>=0&&i2>i1+1)d.titulo=L[i2-1];
+const t=norm(d.tec||''),all=norm(txt);
+d.enf=/enfoque mixto/.test(all)?'Mixto':/enfoque cualitativo/.test(all)?'Cualitativo':/enfoque cuantitativo/.test(all)?'Cuantitativo':'';
+const al=all.match(/alcance (exploratorio|descriptivo|correlacional|explicativo)/);d.alc=al?al[1][0].toUpperCase()+al[1].slice(1):'';
+const tt=(d.titulo||'').toLowerCase();
+const mv=tt.match(/(?:incidencia|efecto|impacto|influencia)\s+de(?:l| la| los| las)?\s+(.+?)\s+(?:en|sobre)\s+(?:la |el |los |las )?(.+?)(?:\s+(?:de los|de las|en el|en la|en los|en las)\s+.*)?$/)||tt.match(/relaci[oó]n entre\s+(?:la |el )?(.+?)\s+y\s+(?:la |el )?(.+?)(?:\s+(?:de los|de las|del|de la|en)\s+.*)?$/);
+if(mv){const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);d.vi=cap(mv[1]);d.vd=cap(mv[2])}
+const vdm=all.match(/variable dependiente (?:sera|es|corresponde a)\s+(?:la |el )?([a-zñ ]+?)(?:,|\.|;| medida)/);if(vdm&&!d.vd)d.vd=vdm[1];
+return {d,n:seen.length};
+}
+$('repartir').addEventListener('click',()=>{const txt=$('todo').value;if(!txt.trim()){$('repmsg').textContent='Pegue primero el texto.';return}
+const {d,n}=repartir(txt);const prev=get();const nuevo={...prev};F.forEach(k=>{nuevo[k]=d[k]!==undefined&&d[k]!==''?d[k]:''});
+set(nuevo);revisado=false;reiniciar();
+const vac=F.filter(k=>!$(k).value.trim());
+$('repmsg').textContent=`Se completaron ${F.length-vac.length} de ${F.length} campos.`+(vac.length?' Revise los vacíos antes de revisar.':' Revise cada campo antes de revisar.');
+$('todobox').open=false;$('titulo').scrollIntoView({behavior:'smooth',block:'center'})});
 let revisado=false;
 const pocos=()=>F.filter(k=>$(k).value.trim()).length<3;
 function avisar(){$('aviso').classList.remove('hide');const e=F.map($).find(x=>!x.value.trim());e&&e.focus()}
