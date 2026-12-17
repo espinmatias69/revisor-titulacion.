@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Revisor de anteproyectos · Titulación I</title>
-<meta name="claude:search" content="Herramienta en tres pasos para docentes de titulación: se pega un anteproyecto de tesis, se obtiene un puntaje de coherencia de 100 con semáforo, la lista de correcciones y la matriz de consistencia, y se copia una retroalimentación para el estudiante o un prompt para IA. Diseño claro y ligero con acentos verdes.">
+<title>Revisor de sinopsis · Titulación I</title>
+<meta name="claude:search" content="Herramienta en tres pasos para docentes de titulación: se pega una sinopsis de tesis por secciones (antecedentes, problema, justificación, delimitación, objetivos, hipótesis, aporte y metodología) y se obtiene un puntaje de coherencia de 100 por sección, las correcciones validadas por el docente, una lista de formato y una retroalimentación o un prompt para IA listos para copiar. Diseño claro con acentos verdes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -41,10 +41,10 @@ button.link{background:none;padding:0 6px;color:var(--mut);font-weight:500}
 <header class="wrap top">
 <div class="brand">
 <svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#2f7a46"/><path d="M21 31V15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M21 21c-5 0-7-3-7-7 5 0 7 3 7 7zM21 18c4 0 6-3 6-6-4 0-6 2.5-6 6z" fill="#e9b949"/><path d="M13 31h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
-<div><h1>Revisor de anteproyectos</h1><p>Titulación I · Economía Agrícola</p></div>
+<div><h1>Revisor de sinopsis</h1><p>Titulación I · Economía Agrícola · Guía de Titulación UAE</p></div>
 </div>
 <ol class="steps" role="list">
-<li><button type="button" data-go="1" aria-current="step"><b>1</b><span>Anteproyecto</span></button></li>
+<li><button type="button" data-go="1" aria-current="step"><b>1</b><span>Sinopsis</span></button></li>
 <li><button type="button" data-go="2"><b>2</b><span>Resultado</span></button></li>
 <li><button type="button" data-go="3"><b>3</b><span>Mensaje</span></button></li>
 </ol>
@@ -61,6 +61,7 @@ button.link{background:none;padding:0 6px;color:var(--mut);font-weight:500}
 fieldset{border:0;padding:0;margin:22px 0 0}
 legend{font-weight:700;font-size:13px;color:var(--g);padding:0;margin-bottom:2px}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+label small{font-weight:400;color:var(--mut)}
 input,textarea,select{width:100%;font:16px/1.45 "Instrument Sans",system-ui,sans-serif;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);transition:border-color .2s}
 input:focus,textarea:focus,select:focus{border-color:var(--gb);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gb) 18%,transparent)}
 textarea{resize:vertical;min-height:52px}
@@ -71,61 +72,72 @@ textarea{resize:vertical;min-height:52px}
 .bar1 .pri{margin-inline-start:auto}
 .priv{font-size:13px;color:var(--mut);margin:14px 0 0;display:flex;gap:8px;align-items:flex-start}
 .priv svg{flex:none;margin-top:2px}
+.alert{background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:12px;padding:10px 13px;font-size:15px;margin:8px 0 0}
 @media(max-width:600px){.bar1{position:sticky;bottom:0;background:var(--card);margin-inline:-22px;padding:12px 22px;z-index:2}.bar1 .pri{flex:1 1 100%;order:-1}}
 </style>
 <main class="wrap">
 <section id="s1" class="card">
-<div class="head"><h2>Pegue el anteproyecto</h2><span class="prog" id="prog">0 de 11<i><s id="progb" style="width:0"></s></i></span></div>
-<p class="tip">Copie cada parte del documento del estudiante. Hay un ejemplo cargado para probar.</p>
-<p id="aviso" class="hide" role="alert" style="background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:12px;padding:10px 13px;font-size:15px;margin:8px 0 0">Complete al menos tres campos (por ejemplo, título, pregunta y objetivo general) para revisar.</p>
+<div class="head"><h2>Pegue la sinopsis</h2><span class="prog" id="prog">0 de 15<i><s id="progb" style="width:0"></s></i></span></div>
+<p class="tip">Copie cada sección del documento del estudiante, en el orden de la guía. Hay un ejemplo cargado para probar.</p>
+<p id="aviso" class="alert hide" role="alert">Complete al menos tres secciones (por ejemplo, título, pregunta y objetivo general) para revisar.</p>
 <form id="f">
-<fieldset><legend>Caso anonimizado</legend>
-<label for="codigo">Código del estudiante</label>
-<input id="codigo" placeholder="EST-01 (nunca el nombre real)" maxlength="20" autocomplete="off">
+<fieldset><legend>Portada y caso anonimizado</legend>
+<div class="two">
+<div><label for="codigo">Código del estudiante</label>
+<input id="codigo" placeholder="EST-01 (nunca el nombre)" maxlength="20" autocomplete="off"></div>
+<div><label for="linea">Línea de investigación</label>
+<select id="linea"><option value="">Elegir</option><option>Gestión empresarial</option><option>Agronegocio</option><option>Otra</option></select></div>
+</div>
 <p id="codaviso" class="hide" role="alert" style="color:var(--bad);font-size:14px;margin:6px 0 0">Parece un nombre. Use un código como EST-01 para proteger los datos del estudiante.</p>
-</fieldset>
-<fieldset><legend>Delimitación</legend>
-<label for="titulo">Título</label>
+<label for="carrera">Carrera <small>· para el registro anónimo de uso</small></label>
+<input id="carrera" placeholder="Ej.: Economía" maxlength="80">
+<label for="titulo">Título de la propuesta <small>· máximo 20 palabras</small></label>
 <textarea id="titulo" rows="2" placeholder="Qué se estudia, en quiénes, dónde y cuándo"></textarea>
-<label for="problema">Problema</label>
-<textarea id="problema" rows="4" placeholder="Resumen del problema con cifras (INEC, MAG, BCE…)"></textarea>
-<label for="pregunta">Pregunta de investigación</label>
-<input id="pregunta" placeholder="¿…?">
 </fieldset>
-<fieldset><legend>Objetivos</legend>
-<label for="og">Objetivo general</label>
-<textarea id="og" rows="2" placeholder="Verbo en infinitivo + variables + población + lugar"></textarea>
-<label for="oe">Objetivos específicos <span style="font-weight:400;color:var(--mut)">· uno por línea</span></label>
+<fieldset><legend>1. Introducción</legend>
+<label for="ante">1.1 Antecedentes del problema <small>· 6 a 8 párrafos con citas APA</small></label>
+<textarea id="ante" rows="5" placeholder="Pegue los párrafos separados por un salto de línea"></textarea>
+<label for="plan">1.2.1 Planteamiento del problema</label>
+<textarea id="plan" rows="4" placeholder="Situación, causas y efectos, con cifras (INEC, MAG, BCE, ESPAC…)"></textarea>
+<label for="preg">1.2.2 Formulación del problema</label>
+<input id="preg" placeholder="¿…?">
+<label for="just">1.3 Justificación</label>
+<textarea id="just" rows="3" placeholder="¿Por qué se realiza? Utilidad, beneficiarios e importancia"></textarea>
+<label for="delim">1.4 Delimitación <small>· un solo párrafo</small></label>
+<textarea id="delim" rows="2" placeholder="Espacio, tiempo y población"></textarea>
+</fieldset>
+<fieldset><legend>1.5 Objetivos</legend>
+<label for="og">1.5.1 Objetivo general</label>
+<textarea id="og" rows="2" placeholder="Verbo en infinitivo + fenómeno + sujeto + lugar y tiempo"></textarea>
+<label for="oe">1.5.2 Objetivos específicos <small>· mínimo 3, uno por línea, un solo verbo</small></label>
 <textarea id="oe" rows="3"></textarea>
 </fieldset>
-<fieldset><legend>Variables e hipótesis</legend>
-<div class="two">
-<div><label for="vi">Independiente</label><input id="vi" placeholder="Causa"></div>
-<div><label for="vd">Dependiente</label><input id="vd" placeholder="Efecto"></div>
-</div>
-<label for="hip">Hipótesis</label>
-<textarea id="hip" rows="2" placeholder="Opcional si el enfoque es cualitativo"></textarea>
+<fieldset><legend>1.6 Hipótesis y 1.7 Aporte</legend>
+<label for="hip">1.6 Hipótesis o idea a defender</label>
+<textarea id="hip" rows="2" placeholder="No aplica en estudios exploratorios"></textarea>
+<label for="aporte">1.7 Aporte teórico y práctico</label>
+<textarea id="aporte" rows="3" placeholder="Qué conocimiento genera y quién se beneficia en la práctica"></textarea>
 </fieldset>
-<fieldset><legend>Metodología</legend>
+<fieldset><legend>1.8 Propuesta metodológica</legend>
+<div class="two">
+<div><label for="vi">Variable independiente</label><input id="vi" placeholder="Causa"></div>
+<div><label for="vd">Variable dependiente</label><input id="vd" placeholder="Efecto"></div>
+</div>
 <div class="two">
 <div><label for="enf">Enfoque</label>
 <select id="enf"><option value="">Elegir</option><option>Cuantitativo</option><option>Cualitativo</option><option>Mixto</option></select></div>
 <div><label for="alc">Alcance</label>
 <select id="alc"><option value="">Elegir</option><option>Exploratorio</option><option>Descriptivo</option><option>Correlacional</option><option>Explicativo</option></select></div>
 </div>
-<label for="pob">Población y muestra</label>
-<input id="pob" placeholder="Ej.: 120 productores; muestra de 92 (fórmula finita)">
-</fieldset>
-<fieldset><legend>Registro de uso · opcional</legend>
-<label for="carrera">Carrera o asignatura del docente</label>
-<input id="carrera" placeholder="Ej.: Economía · Titulación I" maxlength="80">
+<label for="tec">Técnicas de recolección y análisis</label>
+<textarea id="tec" rows="2" placeholder="Ej.: encuesta con cuestionario; regresión lineal"></textarea>
 </fieldset>
 <div class="bar1">
 <button type="button" id="ej">Usar ejemplo</button>
 <button type="button" id="lim" class="link">Limpiar</button>
 <button type="submit" class="pri">Revisar →</button>
 </div>
-<p class="priv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sin nombres ni datos personales. El texto del anteproyecto no sale de su navegador; solo se registra de forma anónima la fecha, la carrera, el enfoque y el puntaje.</p>
+<p class="priv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sin nombres ni datos personales. El texto de la sinopsis no sale de su navegador; solo se registra de forma anónima la fecha, la carrera, el enfoque, el puntaje y el tiempo.</p>
 </form>
 </section>
 
@@ -139,18 +151,28 @@ textarea{resize:vertical;min-height:52px}
 .ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:38px;line-height:1}
 .ring small{display:block;font:500 13px "Instrument Sans",sans-serif;color:var(--mut)}
 .verd{font-size:20px;font-weight:700;margin:0}
-.mini{display:grid;gap:7px;margin-top:12px}
-.mini div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.8em;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.mini{display:grid;gap:6px;margin-top:12px}
+.mini div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.8em;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
 .mini span.t{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
 .mini span.t i{display:block;height:100%;border-radius:9px;transition:width .6s}
 .mini b{color:var(--ink);text-align:end;font-weight:600}
 @media(max-width:520px){.score{grid-template-columns:1fr;justify-items:center;text-align:center}.mini{width:100%;text-align:start}}
 h3{font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
-h3 em{font-style:normal;font-size:13px;font-weight:600;background:var(--soft);color:var(--g);border-radius:99px;padding:1px 9px}
+h3 em,summary em{font-style:normal;font-size:13px;font-weight:600;background:var(--soft);color:var(--g);border-radius:99px;padding:1px 9px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
 ul.obs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 ul.obs li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:11px 13px;border-radius:12px;background:var(--bg);font-size:15px}
 ul.obs li::before{content:"";width:10px;height:10px;border-radius:50%;margin:7px 0 0 4px;background:var(--c)}
+ul.obs li>div{display:grid;gap:4px}
+ul.obs li small{font-size:12px;font-weight:700;color:var(--mut)}
 .ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}
+.val{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;color:var(--mut);min-height:32px;cursor:pointer}
+.val input{width:20px;height:20px;accent-color:var(--gb);margin:0}
+ul.obs li.off{opacity:.55}
+ul.obs li.off span{text-decoration:line-through}
+ul.fmt{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+ul.fmt label{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;margin:0;padding:8px 4px;cursor:pointer;min-height:40px}
+ul.fmt input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--bad)}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;color:var(--g)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
@@ -158,11 +180,6 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td:first-child{width:34%;color:var(--mut);font-weight:600}
 @media(max-width:520px){td{display:block;width:auto!important;padding:2px 0;border:0}tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}}
 .pend{color:var(--bad)}
-ul.obs li>div{display:grid;gap:6px}
-.val{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;color:var(--mut);min-height:32px;cursor:pointer}
-.val input{width:20px;height:20px;accent-color:var(--gb);margin:0}
-ul.obs li.off{opacity:.55}
-ul.obs li.off span{text-decoration:line-through}
 </style>
 <section id="s2" class="card hide">
 <div class="score">
@@ -175,7 +192,10 @@ ul.obs li.off span{text-decoration:line-through}
 <h3>Por corregir <em id="nbad">0</em></h3>
 <p class="sub" id="valtip">Usted decide: desmarque las observaciones que no apliquen y no irán en la retroalimentación.</p>
 <ul class="obs" id="obsBad"></ul>
-<details><summary>Lo que ya cumple <em id="nok" style="font-style:normal;font-size:13px;background:var(--soft);border-radius:99px;padding:1px 9px">0</em></summary><ul class="obs" id="obsOk" style="margin-top:10px"></ul></details>
+<h3>Formato de la guía UAE</h3>
+<p class="sub">Revise el documento del estudiante y marque lo que <b>no</b> cumple: irá en la retroalimentación.</p>
+<ul class="fmt" id="fmt"></ul>
+<details><summary>Lo que ya cumple <em id="nok">0</em></summary><ul class="obs" id="obsOk" style="margin-top:10px"></ul></details>
 <details><summary>Matriz de consistencia</summary><div id="mat"></div></details>
 <div class="bar1">
 <button type="button" class="link" data-go="1">← Editar</button>
@@ -185,12 +205,10 @@ ul.obs li.off span{text-decoration:line-through}
 
 <style>
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0 14px}
-.seg button{padding:0 8px}
-.seg button{background:none;color:var(--mut);min-height:38px;border-radius:9px;font-size:15px}
+.seg button{background:none;color:var(--mut);min-height:38px;border-radius:9px;font-size:15px;padding:0 8px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .vline{font-size:14px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:0 0 12px}
-textarea.out{min-height:300px;font-size:15px;line-height:1.6;background:var(--bg)}
-.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+textarea.out{min-height:320px;font-size:15px;line-height:1.6;background:var(--bg)}
 </style>
 <section id="s3" class="card hide">
 <div class="head"><h2>Retroalimentación</h2></div>
@@ -198,7 +216,7 @@ textarea.out{min-height:300px;font-size:15px;line-height:1.6;background:var(--bg
 <button type="button" data-out="fb" aria-pressed="true">Para el estudiante</button>
 <button type="button" data-out="pr" aria-pressed="false">Prompt para IA</button>
 </div>
-<p class="sub" id="outsub">Borrador para el estudiante: revíselo y edítelo antes de enviarlo.</p>
+<p class="sub" id="outsub">Borrador para el estudiante, ordenado por secciones de la guía: revíselo y edítelo antes de enviarlo.</p>
 <p class="vline" id="valid"></p>
 <textarea class="out" id="fb" aria-label="Retroalimentación para el estudiante"></textarea>
 <textarea class="out hide" id="pr" aria-label="Prompt para IA"></textarea>
@@ -221,12 +239,13 @@ footer summary{font-size:14px}
 <footer class="wrap">
 <details><summary>¿Cómo funciona?</summary>
 <div class="about">
-<p><b>Problema.</b> El docente revisa decenas de anteproyectos con errores repetidos: títulos sin lugar ni año, objetivos que son actividades, variables ausentes en la hipótesis.</p>
-<p><b>Revisión.</b> 15 verificaciones de metodología en cinco criterios: título, problema, objetivos, coherencia, hipótesis y método.</p>
-<p><b>Límites.</b> Revisa forma y coherencia, no la calidad científica. El puntaje orienta; decide el docente.</p>
-<p><b>Ética.</b> Estudiantes identificados solo con código (EST-01). El texto no sale del navegador; el registro de uso es anónimo (fecha, carrera, enfoque, puntaje y tiempo). El prompt de IA solo con casos anonimizados.</p>
-<p><b>Indicador de éxito.</b> La herramienta mide el tiempo de cada revisión (de pegar el anteproyecto a copiar la retroalimentación) y cuántas observaciones acepta la docente.</p>
-<p><b>Revisión humana.</b> La herramienta propone y la docente decide: cada observación se valida antes de enviarla y no se asigna nota.</p>
+<p><b>Problema.</b> El docente revisa decenas de sinopsis con errores repetidos: títulos sin lugar ni año, antecedentes sin citas, objetivos que son actividades, hipótesis que no corresponden al alcance.</p>
+<p><b>Revisión.</b> 33 verificaciones tomadas de la Guía de Titulación de la Universidad Agraria del Ecuador, sección por sección (1.1 a 1.8), más la coherencia entre título, pregunta, objetivos y variables.</p>
+<p><b>Formato.</b> La lista de formato de la guía (Arial 12, interlineado 1,5, márgenes, APA 7…) la verifica el docente mirando el documento.</p>
+<p><b>Límites.</b> Revisa estructura y coherencia, no la calidad científica ni la veracidad de las citas. El puntaje orienta; decide el docente.</p>
+<p><b>Indicador de éxito.</b> La herramienta mide el tiempo de cada revisión y cuántas observaciones acepta el docente.</p>
+<p><b>Revisión humana.</b> Cada observación se valida antes de enviarla y no se asigna nota.</p>
+<p><b>Ética.</b> Estudiantes identificados solo con código (EST-01). El texto no sale del navegador; el registro de uso es anónimo.</p>
 <p><b>Declaración de uso de IA.</b> El código de esta página se desarrolló con apoyo de Claude (Anthropic). Las reglas de revisión, los textos y la validación de resultados son responsabilidad de la docente.</p>
 </div>
 </details>
@@ -241,113 +260,199 @@ const CONFIG={sheets:'https://script.google.com/macros/s/AKfycbwYsujGCr8FGbvGfYD
 /* ===================================== */
 {
 const $=i=>document.getElementById(i);
-const F=['titulo','problema','pregunta','og','oe','vi','vd','hip','enf','alc','pob'];
+const F=['titulo','ante','plan','preg','just','delim','og','oe','hip','aporte','vi','vd','enf','alc','tec'];
+const EXTRA=['codigo','linea','carrera'];
+const KEY='revisor-sinopsis';
 const EJ={
-titulo:'Incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao',
-problema:'Los pequeños productores de cacao enfrentan bajos precios en finca y altos costos de comercialización debido a la presencia de intermediarios. Muchos productores trabajan de forma individual y no acceden a certificaciones ni a mercados diferenciados, lo que reduce sus ingresos. Las asociaciones podrían mejorar el poder de negociación, pero no existe evidencia local sobre su efecto en la rentabilidad.',
-pregunta:'¿Cuál es la incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao?',
+codigo:'EST-01',linea:'Agronegocio',carrera:'Economía',
+titulo:'Un estudio de la incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao',
+ante:'La asociatividad ha sido estudiada como una estrategia para que los pequeños productores mejoren su poder de negociación frente a los intermediarios (Pérez, 2015).\nEn el sector cacaotero, las asociaciones facilitan el acceso a certificaciones y a mercados diferenciados, lo que puede elevar el precio pagado al productor (Gómez y Ruiz, 2018).\nSin embargo, no existe evidencia local reciente sobre su efecto en la rentabilidad de las fincas pequeñas.',
+plan:'Los pequeños productores de cacao enfrentan bajos precios en finca y altos costos de comercialización debido a la presencia de intermediarios. Muchos productores trabajan de forma individual y no acceden a certificaciones ni a mercados diferenciados, lo que reduce sus ingresos. Las asociaciones podrían mejorar el poder de negociación, pero no existe evidencia local sobre su efecto en la rentabilidad.',
+preg:'¿Cuál es la incidencia de la asociatividad en la rentabilidad de los pequeños productores de cacao?',
+just:'Esta investigación es necesaria porque los productores necesitan saber si les conviene asociarse.',
+delim:'El estudio se realizará con productores de cacao.',
 og:'Mejorar la rentabilidad de los pequeños productores de cacao mediante la asociatividad.',
-oe:'Realizar encuestas a los productores de cacao.\nDescribir el nivel de asociatividad de los productores.\nCalcular los costos de producción e ingresos por hectárea.',
-vi:'Asociatividad',vd:'Rentabilidad',
+oe:'Realizar encuestas a los productores de cacao.\nDescribir y analizar el nivel de asociatividad de los productores.\nCalcular los costos de producción e ingresos por hectárea.',
 hip:'La asociatividad incide positivamente en la rentabilidad de los pequeños productores de cacao.',
-enf:'Cualitativo',alc:'Correlacional',pob:''};
+aporte:'Los resultados servirán a los productores para mejorar sus ingresos.',
+vi:'Asociatividad',vd:'Rentabilidad',enf:'Cualitativo',alc:'Correlacional',tec:'Encuesta a productores.'};
 
-const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const FMT=['Portada completa: universidad, facultad, carrera, título, proponente, itinerario, línea de investigación y año','Letra Arial 12 en el texto','Interlineado 1,5 (sencillo solo en citas largas, resumen y abstract)','Márgenes: izquierdo 3 cm; derecho, superior e inferior 2,5 cm','Texto justificado y sangría de 1,27 cm en la primera línea de cada párrafo','Títulos según la guía: nivel 1 centrado en mayúsculas y negrita; nivel 2 en negrita al margen izquierdo','Números de página arriba a la derecha (romanos en las páginas preliminares)','Citas y referencias en APA 7.ª edición, sin Wikipedia ni sitios no académicos','Objetivos específicos con viñetas'];
+
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const words=s=>norm(s).match(/[a-zñ0-9]+/g)||[];
 const STOP=new Set('de la el los las en y o a un una unos unas del al por para con sin sobre entre su sus que se es como mas u e lo le les ante bajo desde hasta hacia segun durante mediante caso periodo ano anos nivel'.split(' '));
 const content=s=>[...new Set(words(s).filter(w=>w.length>3&&!STOP.has(w)))];
 const overlap=(a,b)=>{const A=content(a),B=new Set(content(b).map(w=>w.slice(0,6)));if(!A.length)return 0;return A.filter(w=>B.has(w.slice(0,6))).length/A.length};
 const LUG=/ecuador|guayas|los rios|el oro|manabi|santa elena|esmeraldas|pichincha|azuay|loja|canar|bolivar|chimborazo|cotopaxi|tungurahua|imbabura|carchi|sucumbios|orellana|napo|pastaza|morona|zamora|galapagos|milagro|guayaquil|daule|samborondon|naranjal|el triunfo|yaguachi|babahoyo|quevedo|vinces|ventanas|machala|pasaje|portoviejo|chone|el carmen|la troncal|marcelino|simon bolivar|balzar|palestina|salitre|canton|provincia|parroquia|recinto|comuna|zona|region/;
+const POB=/productor|agricultor|empresa|negocio|comerciante|hogar|familia|socio|asociaci|cooperativ|trabajador|consumidor|poblacion|finca|exportador|emprendedor|mujeres|habitantes|estudiantes|pymes|microempresa|ganader|pescador|camaron|bananer|cacaoter|arrocer|clientes|usuarios/;
+const VERBOS=new Set('adquirir calcular citar clarificar definir describir enumerar fijar formular identificar localizar mostrar nombrar registrar relatar seleccionar senalar subrayar comprar confeccionar determinar diferenciar discutir distinguir explicar fundamentar generalizar ilustrar inferir interpretar justificar reconocer relacionar replantear representar reproducir resumir revisar aplicar comparar demostrar desarrollar disenar efectuar ejemplificar ensayar escoger experimentar modificar organizar practicar realizar reestructurar probar sintetizar usar utilizar aclarar analizar contrastar criticar debatir descubrir desglosar diagramar enfocar examinar inspeccionar inventar investigar observar categorizar clasificar coleccionar compilar concebir concluir constituir construir deducir elaborar fabricar idear preparar producir proponer reconstruir evaluar estimar medir caracterizar cuantificar establecer conocer mejorar valorar diagnosticar plantear verificar estudiar comprender explorar validar encuestar entrevistar tabular recopilar recolectar'.split(' '));
 const WEAK=['conocer','saber','entender','comprender','ver','estudiar','investigar','observar','explorar'];
 const PROP=['mejorar','solucionar','implementar','incrementar','aumentar','resolver','fortalecer','disminuir','reducir'];
 const ACT=['realizar','aplicar','hacer','encuestar','entrevistar','tabular','recopilar','recolectar','revisar','elaborar encuesta','visitar'];
 const QUANT=/\b(incidencia|relacion|efecto|impacto|influencia|rentabilidad|costos?|ingresos?|productividad|rendimientos?|correlacion|determinantes|elasticidad|precios?|eficiencia)\b/;
 const QUALOK=['comprender','explorar','interpretar','describir'];
+const PROHIB=['metodo','resultados','un estudio','una investigacion','experimental'];
 const first=s=>words(s)[0]||'';
 const isInf=w=>/(ar|er|ir)$/.test(w)&&w.length>3;
+const nVerbos=s=>words(s).filter(w=>VERBOS.has(w)).length;
+const parrafos=s=>(s||'').split(/\n+/).filter(p=>words(p).length>=12).length;
+const citas=s=>[...(s||'').matchAll(/(?:\(|,\s*|\s)((?:19|20)\d{2})[a-z]?(?:,\s*p+\.\s*[\d\s–-]+)?\)/g)].map(m=>+m[1]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,a,b)=>n===1?a:b;
 
-function get(){const d={};F.forEach(k=>d[k]=$(k).value.trim());return d}
-function set(d){F.forEach(k=>$(k).value=d[k]||'');save();prog()}
-function save(){try{localStorage.setItem('revisor-tit1',JSON.stringify(get()));localStorage.setItem('revisor-carrera',$('carrera').value);localStorage.setItem('revisor-codigo',$('codigo').value)}catch(e){}}
-function prog(){const n=F.filter(k=>$(k).value.trim()).length;$('prog').firstChild.textContent=`${n} de 11 `;$('progb').style.width=n/11*100+'%'}
+function get(){const d={};[...F,...EXTRA].forEach(k=>d[k]=$(k).value.trim());return d}
+function set(d){[...F,...EXTRA].forEach(k=>$(k).value=d[k]||'');save();prog()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(get()))}catch(e){}}
+function prog(){const n=F.filter(k=>$(k).value.trim()).length;$('prog').firstChild.textContent=`${n} de ${F.length} `;$('progb').style.width=n/F.length*100+'%'}
 
+const SECC=[['tit','Título',10],['ant','1.1 Antecedentes',8],['pro','1.2 Problema',12],['jus','1.3 Justificación',6],['del','1.4 Delimitación',8],['obj','1.5 Objetivos',20],['coh','Coherencia',14],['hip','1.6 Hipótesis',8],['apo','1.7 Aporte',6],['met','1.8 Metodología',8]];
 function revisar(d){
-const C=[{n:'Título',m:15,p:0},{n:'Problema',m:15,p:0},{n:'Objetivos',m:25,p:0},{n:'Coherencia',m:25,p:0},{n:'Hipótesis y método',m:20,p:0}];
-const O=[];const add=(ci,pts,ok,msgOk,msgBad,lvl)=>{if(ok){C[ci].p+=pts;O.push(['ok',msgOk])}else O.push([lvl||'bad',msgBad])};
-const cual=d.enf==='Cualitativo';
+const C=SECC.map(([k,n,m])=>({k,n,m,p:0})),K=Object.fromEntries(C.map(c=>[c.k,c]));
+const O=[];
+const add=(k,pts,ok,mOk,mBad,lvl,nf)=>{if(ok){K[k].p+=pts;O.push(['ok',mOk,k,nf])}else O.push([lvl||'bad',mBad,k])};
+const part=(k,pts,msg)=>{K[k].p+=pts;O.push(['warn',msg,k])};
+const año=new Date().getFullYear();
+const altoQ=['Correlacional','Explicativo'].includes(d.alc),txtQ=QUANT.test(norm(d.titulo+' '+d.og));
+const cual=d.enf==='Cualitativo',cualOK=cual&&!altoQ&&!txtQ;
+const vars=[d.vi,d.vd].filter(Boolean);
+
+/* Título */
 const tw=words(d.titulo).length;
-add(0,5,tw>=10&&tw<=22,`Título con extensión adecuada (${tw} palabras).`,tw?`El título tiene ${tw} palabra${tw>1?'s':''}; se recomiendan entre 10 y 22.`:'Falta el título.','warn');
-add(0,5,LUG.test(norm(d.titulo)),'El título delimita el lugar de estudio.','El título no delimita el lugar (cantón, provincia o zona del Ecuador).');
-add(0,5,/\b(19|20)\d\d\b/.test(d.titulo),'El título delimita el período.','El título no indica el año o período de estudio.');
-const pw=words(d.problema).length;
-add(1,5,pw>=60,`El problema está desarrollado (${pw} palabras).`,`El planteamiento es breve (${pw} palabras); amplíe causas y efectos.`,'warn');
-add(1,5,/\d/.test(d.problema),'El problema se sustenta con cifras.','El problema no presenta cifras (INEC, MAG, BCE, ESPAC, FAO) que demuestren su magnitud.');
-const q=d.pregunta;
-add(1,5,/^¿.*\?$/.test(q)&&words(q).length>=6,'La pregunta de investigación está bien formulada.',q?'La pregunta debe abrir con «¿», cerrar con «?» y ser específica.':'Falta la pregunta de investigación.');
-const v=first(d.og);
-add(2,6,isInf(v),`El objetivo general inicia con verbo en infinitivo («${v}»).`,d.og?'El objetivo general debe iniciar con un verbo en infinitivo.':'Falta el objetivo general.');
-const vProp=PROP.includes(v),vWeak=WEAK.includes(v)&&!(cual&&QUALOK.includes(v));
-add(2,4,isInf(v)&&!vProp&&!vWeak,'El verbo del objetivo general es medible.',vProp?`«${v}» promete un resultado que la tesis no puede garantizar; use analizar, determinar, evaluar o estimar.`:vWeak?`«${v}» es poco medible; prefiera analizar, determinar, evaluar o estimar.`:'Revise el verbo del objetivo general.');
-const oe=d.oe.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-add(2,5,oe.length>=3&&oe.length<=4,`Hay ${oe.length} objetivos específicos.`,oe.length?`Hay ${oe.length} objetivo${oe.length>1?'s':''} específico${oe.length>1?'s':''}; se recomiendan 3 o 4.`:'Faltan los objetivos específicos.',oe.length?'warn':'bad');
+add('tit',3,tw>=8&&tw<=20,`Título de ${tw} palabras (la guía permite máximo 20).`,!tw?'Falta el título.':tw>20?`El título tiene ${tw} palabras; la guía permite máximo 20.`:`El título tiene ${tw} ${pl(tw,'palabra','palabras')}: es muy general; debe reflejar el problema, el sujeto, el lugar y el tiempo.`,tw?'warn':'bad');
+add('tit',2,LUG.test(norm(d.titulo)),'El título delimita el lugar.','El título no delimita el lugar (cantón, provincia o zona del Ecuador).');
+add('tit',2,/\b(19|20)\d\d\b/.test(d.titulo),'El título delimita el período.','El título no indica el año o período de estudio.');
+const pro=PROHIB.filter(p=>new RegExp('\\b'+p+'\\b').test(norm(d.titulo)));
+add('tit',2,tw&&!pro.length,'El título evita palabras que la guía desaconseja.',`La guía pide evitar en el título palabras como «${pro.join('», «')}».`,'warn');
+const mayus=d.titulo.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'');const casiMayus=mayus&&mayus.replace(/[^A-ZÁÉÍÓÚÑ]/g,'').length/mayus.length>.6;
+const abrev=casiMayus?[]:(d.titulo.match(/\b[A-ZÁÉÍÓÚÑ]{2,}\b/g)||[]);
+add('tit',1,tw&&!abrev.length,'El título no usa abreviaturas.',`Evite abreviaturas en el título (${abrev.join(', ')}); escríbalas completas.`,'warn');
+
+/* 1.1 Antecedentes */
+const np=parrafos(d.ante);
+if(np>=6&&np<=8)add('ant',3,true,`Antecedentes con ${np} párrafos (la guía pide de 6 a 8).`);
+else if(np>=4&&np<=10)part('ant',1,`Los antecedentes tienen ${np} párrafos; la guía pide de 6 a 8.`);
+else add('ant',3,false,'',np?`Los antecedentes tienen ${np} ${pl(np,'párrafo','párrafos')}; la guía pide de 6 a 8 con estudios relacionados.`:'Faltan los antecedentes del problema (1.1).');
+const ct=citas(d.ante);
+if(ct.length>=3)add('ant',3,true,`Los antecedentes citan ${ct.length} estudios en formato autor-año.`);
+else if(ct.length)part('ant',1,`Solo ${ct.length} ${pl(ct.length,'cita','citas')} en los antecedentes; cite más estudios relacionados en formato APA (Autor, año).`);
+else add('ant',3,false,'','Los antecedentes no tienen citas en formato APA (Autor, año).');
+const rec=ct.filter(y=>y>=año-5).length;
+add('ant',2,rec>0,`Incluye ${rec} ${pl(rec,'cita reciente','citas recientes')} (últimos cinco años).`,ct.length?`Ninguna cita es de los últimos cinco años (${año-5} en adelante); actualice los antecedentes.`:'Sin citas recientes (últimos cinco años).',ct.length?'warn':'bad');
+
+/* 1.2 Problema */
+const pw=words(d.plan).length;
+if(pw>=80)add('pro',3,true,`El planteamiento está desarrollado (${pw} palabras).`);
+else if(pw>=40)part('pro',1,`El planteamiento es breve (${pw} palabras); describa el contexto, las causas y los efectos.`);
+else add('pro',3,false,'',pw?`El planteamiento es muy breve (${pw} palabras).`:'Falta el planteamiento del problema (1.2.1).');
+add('pro',3,/\d/.test(d.plan),'El planteamiento se sustenta con cifras.','El planteamiento no presenta cifras (INEC, MAG, BCE, ESPAC, FAO) que demuestren la magnitud del problema.');
+add('pro',3,/^¿.*\?$/.test(d.preg)&&words(d.preg).length>=6,'La formulación es una pregunta bien construida.',d.preg?'La formulación (1.2.2) debe ser una pregunta que abra con «¿» y cierre con «?».':'Falta la formulación del problema (1.2.2).');
+if(altoQ)add('pro',3,!!d.vi&&overlap(d.vi,d.preg)>=.5,'La pregunta incluye la variable independiente, como pide la guía en estudios correlacionales o explicativos.',d.vi?`En un estudio ${d.alc.toLowerCase()}, la pregunta debe incluir la variable independiente («${d.vi}»).`:'Defina la variable independiente para incluirla en la pregunta.');
+else add('pro',3,!!d.preg,'La pregunta es acorde al alcance.','Falta la pregunta de investigación.');
+
+/* 1.3 Justificación */
+const jw=words(d.just).length;
+if(jw>=60)add('jus',3,true,`La justificación está desarrollada (${jw} palabras).`);
+else if(jw>=25)part('jus',1,`La justificación es breve (${jw} palabras); amplíe por qué se realiza el estudio.`);
+else add('jus',3,false,'',jw?`La justificación es muy breve (${jw} palabras).`:'Falta la justificación (1.3).');
+add('jus',3,/benefici|importan|utilidad|aport|contribu|permitir|servira/.test(norm(d.just)),'La justificación expone utilidad, beneficiarios o importancia.','La justificación debe explicar la utilidad, los beneficiarios y la importancia teórico-científica del estudio.');
+
+/* 1.4 Delimitación */
+add('del',2,!!d.delim&&!/\n/.test(d.delim),'La delimitación está en un solo párrafo.',d.delim?'La delimitación debe redactarse en un solo párrafo.':'Falta la delimitación (1.4).',d.delim?'warn':'bad');
+add('del',2,LUG.test(norm(d.delim)),'La delimitación indica el espacio.','La delimitación no indica el espacio (lugar donde se ejecuta el estudio).');
+add('del',2,/\b(19|20)\d\d\b/.test(d.delim),'La delimitación indica el tiempo.','La delimitación no indica el tiempo o período.');
+add('del',2,POB.test(norm(d.delim)),'La delimitación indica la población.','La delimitación no indica la población (sujetos que serán encuestados o medidos).');
+
+/* 1.5 Objetivos */
+const v=first(d.og),vProp=PROP.includes(v),vWeak=WEAK.includes(v)&&!(cualOK&&QUALOK.includes(v)),vMal=!isInf(v)||vProp||vWeak;
+add('obj',4,isInf(v),`El objetivo general inicia con verbo en infinitivo («${v}»).`,d.og?'El objetivo general debe iniciar con un verbo en infinitivo.':'Falta el objetivo general (1.5.1).','bad',vMal);
+add('obj',3,isInf(v)&&!vProp&&!vWeak,'El verbo del objetivo general es medible.',vProp?`«${v}» promete un resultado que la tesis no puede garantizar; use analizar, determinar, evaluar o estimar.`:vWeak?`«${v}» es poco medible; prefiera analizar, determinar, evaluar o estimar.`:'Revise el verbo del objetivo general.');
+const oe=d.oe.split(/\n+/).map(s=>s.replace(/^[\s•\-–·*\d.)]+/,'').trim()).filter(Boolean);
+add('obj',4,oe.length>=3&&oe.length<=5,`Hay ${oe.length} objetivos específicos (la guía pide mínimo 3).`,oe.length?`Hay ${oe.length} ${pl(oe.length,'objetivo específico','objetivos específicos')}; la guía pide mínimo 3.`:'Faltan los objetivos específicos (1.5.2).',oe.length?'warn':'bad');
 if(oe.length){
 const noInf=oe.filter(o=>!isInf(first(o)));
-add(2,5,!noInf.length,'Todos los específicos inician con infinitivo.',`${noInf.length} objetivo(s) específico(s) no inician con infinitivo.`);
+add('obj',3,!noInf.length,'Todos los específicos inician con infinitivo.',`${noInf.length} ${pl(noInf.length,'objetivo específico no inicia','objetivos específicos no inician')} con infinitivo.`);
 const acts=oe.filter(o=>ACT.some(a=>norm(o).startsWith(a)));
-add(2,5,!acts.length,'Los específicos son logros, no actividades.',`Es una actividad, no un objetivo: «${acts.join('», «')}». Reformule como resultado (p. ej., «Caracterizar…», «Estimar…»).`);
+add('obj',3,!acts.length,'Los específicos son logros, no actividades.',`Es una actividad, no un objetivo: «${acts.join('», «')}». Reformule como resultado (p. ej., «Caracterizar…», «Estimar…»).`);
+const dob=oe.filter(o=>nVerbos(o)>1);
+add('obj',3,!dob.length,'Cada específico tiene un solo verbo en infinitivo.',`La guía pide un solo verbo por objetivo; revise: «${dob.join('», «')}».`,'warn');
 }
+
+/* Coherencia */
 const tOg=overlap(d.titulo,d.og);
-add(3,10,tOg>=.5,`El título y el objetivo general coinciden (${Math.round(tOg*100)} %).`,`El título y el objetivo general comparten solo el ${Math.round(tOg*100)} % de términos clave; deben expresar lo mismo.`,tOg>=.3?'warn':'bad');
-const vars=[d.vi,d.vd].filter(Boolean);
+add('coh',6,tOg>=.5,`El título y el objetivo general coinciden (${Math.round(tOg*100)} %).`,`El título y el objetivo general comparten solo el ${Math.round(tOg*100)} % de términos clave; la guía pide que guarden coherencia.`,tOg>=.3?'warn':'bad');
+const pOg=overlap(d.preg,d.og);
+add('coh',4,pOg>=.5,'La pregunta y el objetivo general son coherentes.',`La pregunta y el objetivo general comparten solo el ${Math.round(pOg*100)} % de términos; el objetivo debe responder la pregunta.`,'warn');
 const inOg=vars.filter(x=>overlap(x,d.og)>=.5);
-if(cual&&vars.length<2)add(3,8,true,'Enfoque cualitativo: trabaja con categorías; las variables son opcionales.','');
-else add(3,8,vars.length===2&&inOg.length===2,'Ambas variables aparecen en el objetivo general.',vars.length<2?'Defina la variable independiente y la dependiente.':`Variable ausente en el objetivo general: ${vars.filter(x=>!inOg.includes(x)).join(', ')}.`);
-const pOg=overlap(d.pregunta,d.og);
-add(3,7,pOg>=.5,'La pregunta y el objetivo general son coherentes.',`La pregunta y el objetivo general comparten solo el ${Math.round(pOg*100)} % de términos; el objetivo debe responder la pregunta.`,'warn');
+if(cualOK&&vars.length<2)add('coh',4,true,'Enfoque cualitativo: trabaja con categorías; las variables son opcionales.');
+else add('coh',4,vars.length===2&&inOg.length===2,'Ambas variables aparecen en el objetivo general.',vars.length<2?'Defina la variable independiente y la dependiente (1.8).':`Variable ausente en el objetivo general: ${vars.filter(x=>!inOg.includes(x)).join(', ')}.`);
+
+/* 1.6 Hipótesis según el alcance */
 const inHip=vars.filter(x=>overlap(x,d.hip)>=.5);
-if(cual)add(4,8,true,'Enfoque cualitativo: la hipótesis es opcional.','');
-else if(d.hip&&vars.length===2&&inHip.length===1){C[4].p+=4;O.push(['warn',`La hipótesis no nombra «${vars.find(x=>!inHip.includes(x))}»; verifique que incluya esa variable o sus dimensiones.`])}
-else add(4,8,d.hip&&vars.length===2&&inHip.length===2,'La hipótesis relaciona ambas variables.',!d.hip?'Falta la hipótesis (necesaria en enfoque cuantitativo o mixto).':vars.length<2?'Defina ambas variables para contrastarlas en la hipótesis.':'La hipótesis no menciona las variables definidas.');
-const altoQ=['Correlacional','Explicativo'].includes(d.alc),txtQ=QUANT.test(norm(d.titulo+' '+d.og));
-add(4,6,!!d.enf&&!!d.alc&&!(cual&&(altoQ||txtQ)),`Enfoque ${d.enf.toLowerCase()} y alcance ${d.alc.toLowerCase()} consistentes.`,!d.enf||!d.alc?'Indique el enfoque y el alcance.':altoQ?`Un alcance ${d.alc.toLowerCase()} exige medir variables, pero el enfoque es cualitativo. Considere cuantitativo o mixto.`:'El título u objetivo mide indicadores económicos (rentabilidad, costos, relación…), pero el enfoque es cualitativo. Considere cuantitativo o mixto.');
-add(4,6,words(d.pob).length>=4,'Población y muestra definidas.','Falta definir la población y la muestra (fórmula o criterio de muestreo).');
+if(!d.alc)add('hip',8,false,'','Indique el alcance para valorar si corresponde hipótesis o idea a defender.');
+else if(d.alc==='Exploratorio'){if(!d.hip)add('hip',8,true,'Estudio exploratorio: no requiere hipótesis (guía, 1.6).');else part('hip',4,'En estudios exploratorios no se formula hipótesis (guía, 1.6); plantee una idea a defender.')}
+else if(cualOK)add('hip',8,true,'Enfoque cualitativo: corresponde una idea a defender.');
+else if(d.alc==='Descriptivo')add('hip',8,true,'Estudio descriptivo: la hipótesis solo procede si pronostica un valor; puede usar idea a defender.');
+else if(d.hip&&vars.length===2&&inHip.length===1)part('hip',4,`La hipótesis no nombra «${vars.find(x=>!inHip.includes(x))}»; verifique que incluya esa variable o sus dimensiones.`);
+else add('hip',8,!!d.hip&&vars.length===2&&inHip.length===2,`Hipótesis ${d.alc==='Explicativo'?'causal':'correlacional'} que relaciona ambas variables.`,!d.hip?`Un estudio ${d.alc.toLowerCase()} requiere hipótesis ${d.alc==='Explicativo'?'causal':'correlacional'} (guía, 1.6).`:vars.length<2?'Defina ambas variables para contrastarlas en la hipótesis.':'La hipótesis no menciona las variables definidas.');
+
+/* 1.7 Aporte */
+const ap=norm(d.aporte);
+add('apo',3,/teoric|teoria|conocimiento|literatura|evidencia/.test(ap),'Expone el aporte teórico.',d.aporte?'Falta el aporte teórico: qué conocimiento genera, reformula o ratifica el estudio.':'Falta el aporte teórico y práctico (1.7).');
+add('apo',3,/practic|aplica|benefici|politica|decision|insumo|servira|productores|empresas/.test(ap),'Expone el aporte práctico y sus beneficiarios.',d.aporte?'Falta el aporte práctico: cómo se aplicará y quiénes se beneficiarán.':'Falta el aporte práctico.',d.aporte?'warn':'bad');
+
+/* 1.8 Propuesta metodológica */
+add('met',3,!!d.enf&&!!d.alc&&!(cual&&(altoQ||txtQ)),`Enfoque ${d.enf.toLowerCase()} y alcance ${d.alc.toLowerCase()} consistentes.`,!d.enf||!d.alc?'Indique el enfoque y el alcance.':altoQ?`Un alcance ${d.alc.toLowerCase()} exige medir variables, pero el enfoque es cualitativo. Considere cuantitativo o mixto.`:'El título u objetivo mide indicadores económicos (rentabilidad, costos, relación…), pero el enfoque es cualitativo. Considere cuantitativo o mixto.');
+add('met',2,cualOK||vars.length===2,cualOK?'Enfoque cualitativo: las variables son opcionales.':'Las variables de estudio están definidas.','La propuesta metodológica debe mencionar las variables de estudio.');
+const t=norm(d.tec),tw2=words(d.tec).length,tq=/encuesta|cuestionario|estadist|regresion|correlacion|datos secundarios|base de datos|ficha|registro|anova|chi|indicador|costos/.test(t),tl=/entrevista|grupo focal|grupos focales|observacion|historia|documental|notas de campo/.test(t);
+const tOk=cual?tl:d.enf==='Mixto'?(tq||tl):tq;
+if(!tw2)add('met',3,false,'','Faltan las técnicas de recolección y análisis (1.8).');
+else if(tw2>=4&&tOk)add('met',3,true,'Las técnicas están descritas y son coherentes con el enfoque.');
+else part('met',1,tOk?'Describa mejor las técnicas: instrumento de recolección y técnica de análisis alineados a cada objetivo.':`Las técnicas no corresponden al enfoque ${d.enf?d.enf.toLowerCase():''}: ${cual?'use entrevistas, grupos focales u observación':'indique encuesta o datos secundarios y la técnica estadística'}.`);
 return{C,O,total:C.reduce((a,c)=>a+c.p,0)};
 }
 
 const col=p=>p>=.8?'ok':p>=.5?'warn':'bad';
+const nombre=k=>SECC.find(s=>s[0]===k)[1];
+let S=null;
 function pintar(d,r){
-const vd=r.total>=85?'Listo para aprobar con ajustes menores':r.total>=60?'Aprobable con correcciones':'Requiere reformulación';
+const vd=r.total>=85?'Lista para inscribir con ajustes menores':r.total>=60?'Aprobable con correcciones':'Requiere reformulación';
 const c=col(r.total/100);
 $('pts').innerHTML=r.total+'<small>de 100</small>';
 $('arc').style.stroke=`var(--${c})`;
 $('arc').style.strokeDashoffset=326.7*(1-r.total/100);
 $('verd').textContent=vd;$('verd').style.color=`var(--${c})`;
 $('mini').innerHTML=r.C.map(x=>{const p=x.p/x.m;return `<div><span>${x.n}</span><span class="t"><i style="width:${p*100}%;background:var(--${col(p)})"></i></span><b>${x.p}/${x.m}</b></div>`}).join('');
-const bad=r.O.filter(o=>o[0]!=='ok').sort((a,b)=>a[0]==='bad'?-1:b[0]==='bad'?1:0),ok=r.O.filter(o=>o[0]==='ok');
-S={d,r,vd,bad,ok,off:new Set()};
+const ord=Object.fromEntries(SECC.map((s,i)=>[s[0],i]));
+const bad=r.O.filter(o=>o[0]!=='ok').sort((a,b)=>ord[a[2]]-ord[b[2]]||(a[0]==='bad'?-1:b[0]==='bad'?1:0)),ok=r.O.filter(o=>o[0]==='ok');
+S={d,r,vd,bad,ok,off:new Set(),fmt:new Set()};
 $('nbad').textContent=bad.length;$('nok').textContent=ok.length;
 $('valtip').classList.toggle('hide',!bad.length);
-$('obsBad').innerHTML=bad.length?bad.map((o,i)=>`<li class="${o[0]}"><div><span>${esc(o[1])}</span><label class="val"><input type="checkbox" data-i="${i}" checked> Observación válida</label></div></li>`).join(''):'<li class="ok">Sin correcciones pendientes.</li>';
-$('obsOk').innerHTML=ok.map(o=>`<li class="ok">${esc(o[1])}</li>`).join('');
+$('obsBad').innerHTML=bad.length?bad.map((o,i)=>`<li class="${o[0]}"><div><small>${esc(nombre(o[2]))}</small><span>${esc(o[1])}</span><label class="val"><input type="checkbox" data-i="${i}" checked> Observación válida</label></div></li>`).join(''):'<li class="ok">Sin correcciones pendientes.</li>';
+$('obsOk').innerHTML=ok.map(o=>`<li class="ok"><div><small>${esc(nombre(o[2]))}</small><span>${esc(o[1])}</span></div></li>`).join('');
+$('fmt').innerHTML=FMT.map((f,i)=>`<li><label><input type="checkbox" data-f="${i}"> <span>${esc(f)}</span></label></li>`).join('');
 const oe=d.oe.split(/\n+/).filter(s=>s.trim());
-const rows=[['Pregunta',d.pregunta],['Objetivo general',d.og],...oe.map((o,i)=>['Específico '+(i+1),o]),['Hipótesis',d.hip],['Variables',[d.vi,d.vd].filter(Boolean).join(' → ')],['Metodología',[d.enf,d.alc,d.pob].filter(Boolean).join(' · ')]];
+const rows=[['Título',d.titulo],['Pregunta (1.2.2)',d.preg],['Objetivo general',d.og],...oe.map((o,i)=>['Específico '+(i+1),o]),['Hipótesis o idea a defender',d.hip],['Variables',[d.vi,d.vd].filter(Boolean).join(' → ')],['Delimitación',d.delim],['Metodología',[d.enf,d.alc,d.tec].filter(Boolean).join(' · ')]];
 $('mat').innerHTML=`<table><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]?esc(r[1]):'<span class="pend">Pendiente</span>'}</td></tr>`).join('')}</tbody></table>`;
 textos();
 }
 
-let S=null;
 function textos(){
 if(!S)return;
-const {d,r,vd,bad,ok,off}=S,cod=$('codigo').value.trim()||'EST-01';
+const {d,r,vd,bad,ok,off,fmt}=S,cod=$('codigo').value.trim()||'EST-01';
 const acep=bad.filter((o,i)=>!off.has(i));
-const corr=acep.map(o=>'• '+o[1]),fort=ok.slice(0,4).map(o=>'• '+o[1]);
-$('fb').value=`Estimado(a) estudiante (código ${cod}):\n\nSe revisó su anteproyecto «${d.titulo||'sin título'}». Puntaje de coherencia: ${r.total}/100 (${vd.toLowerCase()}).\n\nFortalezas:\n${fort.join('\n')||'• Por identificar.'}\n\nAspectos por corregir:\n${corr.join('\n')||'• Ninguno en esta revisión.'}\n\nPresente la versión corregida en la próxima tutoría.\n\nAtentamente,\nDocente de Titulación I`;
+const grupos=SECC.map(([k,n])=>[n,acep.filter(o=>o[2]===k)]).filter(g=>g[1].length);
+const fmtTxt=[...fmt].sort((a,b)=>a-b).map(i=>'• '+FMT[i]);
+const ratio=k=>{const c=r.C.find(x=>x.k===k);return c.p/c.m};
+const seen=new Set(),fort=[];for(const o of [...ok].sort((a,b)=>ratio(b[2])-ratio(a[2]))){if(o[3]||seen.has(o[2]))continue;seen.add(o[2]);fort.push('• '+o[1]);if(fort.length===4)break}
+const corr=grupos.map(([n,l])=>`${n}\n${l.map(o=>'• '+o[1]).join('\n')}`).join('\n\n')+(fmtTxt.length?`\n\nFormato del documento\n${fmtTxt.join('\n')}`:'');
+$('fb').value=`Estimado(a) estudiante (código ${cod}):\n\nSe revisó su sinopsis «${d.titulo||'sin título'}» según la Guía de Titulación de la Universidad Agraria del Ecuador. Puntaje de coherencia: ${r.total}/100 (${vd.toLowerCase()}).\n\nFortalezas:\n${fort.join('\n')||'• Por identificar.'}\n\nAspectos por corregir:\n\n${corr||'• Ninguno en esta revisión.'}\n\nPresente la versión corregida en la próxima tutoría.\n\nAtentamente,\nDocente de Titulación I`;
+const plano=acep.map(o=>`• ${nombre(o[2])}: ${o[1]}`).concat(fmtTxt.map(f=>'• Formato: '+f.slice(2)));
 $('pr').value=`QUIÉN ERES
-Eres docente experto en metodología de la investigación de la carrera de Economía, Facultad de Economía Agrícola (líneas: gestión empresarial y agronegocio). Revisas anteproyectos de titulación de estudiantes de octavo semestre.
+Eres docente experto en metodología de la investigación de la carrera de Economía, Facultad de Economía Agrícola de la Universidad Agraria del Ecuador (líneas: gestión empresarial y agronegocio). Revisas sinopsis de titulación de estudiantes de octavo semestre.
 
 QUÉ DEBES HACER
-Revisa la coherencia del anteproyecto anonimizado (código ${cod}) entre título, problema, pregunta, objetivos, variables, hipótesis y metodología. Parte de las observaciones que la docente ya validó y agrega solo las que falten. No asignes nota: la decisión final es de la docente. No inventes datos ni referencias; si sugieres una fuente, indica que debe verificarse.
+Revisa la sinopsis anonimizada (código ${cod}) según la estructura de la Guía de Titulación de la universidad: 1.1 Antecedentes (6 a 8 párrafos con citas APA), 1.2 Planteamiento y formulación del problema, 1.3 Justificación, 1.4 Delimitación (espacio, tiempo y población en un párrafo), 1.5 Objetivos (un verbo en infinitivo por objetivo, mínimo 3 específicos), 1.6 Hipótesis o idea a defender (según el alcance), 1.7 Aporte teórico y práctico y 1.8 Propuesta metodológica. Evalúa además la coherencia entre título, pregunta, objetivos, variables e hipótesis. Parte de las observaciones que la docente ya validó y agrega solo las que falten. No asignes nota: la decisión final es de la docente. No inventes datos ni referencias; si sugieres una fuente, indica que debe verificarse.
 
 EJEMPLO DE BUENA CORRECCIÓN
 Antes: «Mejorar la rentabilidad de los productores mediante la asociatividad.»
@@ -356,40 +461,46 @@ Por qué: «mejorar» promete un resultado que la tesis no puede garantizar; «d
 
 FORMATO DE RESPUESTA
 - nivel_general: Excelente, Bueno, En desarrollo o Inicial.
-- fortalezas: 2 o 3, citando partes del anteproyecto.
-- mejoras: 3 a 5; cada una con el elemento, el problema y una redacción mejorada.
+- fortalezas: 2 o 3, citando partes de la sinopsis.
+- mejoras: por sección de la guía (1.1 a 1.8); cada una con el problema y una redacción mejorada.
 - retroalimentacion: un párrafo de máximo 120 palabras dirigido al estudiante, con trato de usted, respetuoso y motivador.
 
-ANTEPROYECTO
+SINOPSIS
 Título: ${d.titulo}
-Problema: ${d.problema}
-Pregunta: ${d.pregunta}
-Objetivo general: ${d.og}
-Objetivos específicos:
+Línea de investigación: ${d.linea}
+1.1 Antecedentes:
+${d.ante}
+1.2.1 Planteamiento: ${d.plan}
+1.2.2 Formulación: ${d.preg}
+1.3 Justificación: ${d.just}
+1.4 Delimitación: ${d.delim}
+1.5.1 Objetivo general: ${d.og}
+1.5.2 Objetivos específicos:
 ${d.oe}
-Variable independiente: ${d.vi}
-Variable dependiente: ${d.vd}
-Hipótesis: ${d.hip}
+1.6 Hipótesis o idea a defender: ${d.hip}
+1.7 Aporte teórico y práctico: ${d.aporte}
+1.8 Variables: ${d.vi} (independiente) → ${d.vd} (dependiente)
 Enfoque y alcance: ${d.enf} / ${d.alc}
-Población y muestra: ${d.pob}
+Técnicas: ${d.tec}
 
 OBSERVACIONES VALIDADAS POR LA DOCENTE
-${corr.join('\n')||'• Ninguna.'}`;
+${plano.join('\n')||'• Ninguna.'}`;
 validLine();
 }
 let t0=Date.now(),tFin=null;
 const reloj=()=>{const s=Math.round(((tFin||Date.now())-t0)/1000);return `${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`};
 function validLine(){
-if(!S)return;const n=S.bad.length,a=n-S.off.size;
-$('valid').innerHTML=`<b>Validación docente:</b> ${a} de ${n} observaciones aceptadas · <b>Tiempo de esta revisión:</b> ${reloj()}`;
+if(!S)return;const n=S.bad.length,a=n-S.off.size,f=S.fmt.size;
+$('valid').innerHTML=`<b>Validación docente:</b> ${a} de ${n} observaciones aceptadas · <b>Formato:</b> ${f?f+' '+pl(f,'punto','puntos')+' por corregir':'sin observaciones'} · <b>Tiempo de esta revisión:</b> ${reloj()}`;
 }
 function reiniciar(){t0=Date.now();tFin=null}
 $('obsBad').addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.dataset.i==null||!S)return;const i=+c.dataset.i;c.checked?S.off.delete(i):S.off.add(i);c.closest('li').classList.toggle('off',!c.checked);textos()});
+$('fmt').addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.dataset.f==null||!S)return;const i=+c.dataset.f;c.checked?S.fmt.add(i):S.fmt.delete(i);textos()});
 $('codigo').addEventListener('input',()=>{const v=$('codigo').value.trim();$('codaviso').classList.toggle('hide',!/[a-záéíóúñ]{3,}\s+[a-záéíóúñ]{3,}/i.test(v));textos()});
 
 let revisado=false;
 const pocos=()=>F.filter(k=>$(k).value.trim()).length<3;
-function avisar(){const m=$('aviso');m.classList.remove('hide');const e=F.map($).find(x=>!x.value.trim());e&&e.focus()}
+function avisar(){$('aviso').classList.remove('hide');const e=F.map($).find(x=>!x.value.trim());e&&e.focus()}
 function nueva(){const d=get(),r=revisar(d);pintar(d,r);registrar('Revisión',d,r);revisado=true}
 function go(n){
 if(n>1&&pocos()){go(1);avisar();return}
@@ -401,19 +512,19 @@ scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
 $('f').addEventListener('submit',e=>{e.preventDefault();if(pocos())return avisar();save();nueva();go(2)});
-$('f').addEventListener('input',e=>{if(e.target.id==='codigo'||e.target.id==='carrera')return;if(tFin)reiniciar();save();prog();revisado=false});
-$('f').addEventListener('change',e=>{if(e.target.id!=='codigo'&&e.target.id!=='carrera')revisado=false});
-$('ej').addEventListener('click',()=>{set(EJ);$('codigo').value='EST-01';revisado=false;reiniciar()});
-$('lim').addEventListener('click',()=>{set({});$('codigo').value='';revisado=false;reiniciar();$('codigo').focus()});
+$('f').addEventListener('input',e=>{save();if(EXTRA.includes(e.target.id))return;if(tFin)reiniciar();prog();revisado=false});
+$('f').addEventListener('change',e=>{save();if(!EXTRA.includes(e.target.id))revisado=false});
+$('ej').addEventListener('click',()=>{set(EJ);revisado=false;reiniciar()});
+$('lim').addEventListener('click',()=>{set({carrera:$('carrera').value});revisado=false;reiniciar();$('codigo').focus()});
 let out='fb';
-document.querySelectorAll('[data-out]').forEach(b=>b.addEventListener('click',()=>{out=b.dataset.out;document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fb').classList.toggle('hide',out!=='fb');$('pr').classList.toggle('hide',out!=='pr');$('outsub').textContent=out==='fb'?'Borrador para el estudiante: revíselo y edítelo antes de enviarlo.':'Instrucción estructurada (quién, qué, ejemplo y formato). Péguela en Claude, Gemini o ChatGPT y verifique lo que responda.'}));
+document.querySelectorAll('[data-out]').forEach(b=>b.addEventListener('click',()=>{out=b.dataset.out;document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fb').classList.toggle('hide',out!=='fb');$('pr').classList.toggle('hide',out!=='pr');$('outsub').textContent=out==='fb'?'Borrador para el estudiante, ordenado por secciones de la guía: revíselo y edítelo antes de enviarlo.':'Instrucción estructurada (quién eres, qué debes hacer, ejemplo y formato). Péguela en Claude, Gemini o ChatGPT y verifique lo que responda.'}));
 $('copy').addEventListener('click',async()=>{const o=out,t=$(o),b=$('copy');if(!tFin)tFin=Date.now();validLine();try{await navigator.clipboard.writeText(t.value);b.textContent='¡Copiado!'}catch(e){t.focus();t.select();b.textContent='Texto seleccionado'}setTimeout(()=>b.textContent='Copiar texto',1800);if(S)registrar(o==='fb'?'Retroalimentación copiada':'Prompt IA copiado',S.d,S.r)});
 
 function registrar(tipo,d,r){
 if(!CONFIG.sheets)return;
-const v=r.total>=85?'Listo':r.total>=60?'Aprobable con correcciones':'Requiere reformulación';
+const v=r.total>=85?'Lista':r.total>=60?'Aprobable con correcciones':'Requiere reformulación';
 const n=S?S.bad.length:r.O.filter(o=>o[0]!=='ok').length,off=S?S.off.size:0;
-const body=JSON.stringify({tipo,carrera:$('carrera').value.trim(),enfoque:d.enf,alcance:d.alc,puntaje:r.total,veredicto:v,correcciones:n,aceptadas:n-off,descartadas:off,minutos:tipo==='Revisión'?'':+(((tFin||Date.now())-t0)/60000).toFixed(1),ejemplo:d.titulo===EJ.titulo?'Sí':'No'});
+const body=JSON.stringify({tipo,carrera:$('carrera').value.trim(),enfoque:d.enf,alcance:d.alc,puntaje:r.total,veredicto:v,correcciones:n,aceptadas:n-off,descartadas:off,minutos:+(((tFin||Date.now())-t0)/60000).toFixed(1),ejemplo:d.titulo===EJ.titulo?'Sí':'No'});
 try{fetch(CONFIG.sheets,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body}).then(contar).catch(()=>{})}catch(e){}
 }
 function contar(){
@@ -422,9 +533,9 @@ try{fetch(CONFIG.sheets).then(x=>x.json()).then(j=>{if(Number.isFinite(j.total))
 }
 contar();
 if(CONFIG.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.goatcounter}.goatcounter.com/count`;document.body.appendChild(g)}
-let saved=null;try{saved=JSON.parse(localStorage.getItem('revisor-tit1'))}catch(e){}
-try{$('carrera').value=localStorage.getItem('revisor-carrera')||'';$('codigo').value=localStorage.getItem('revisor-codigo')||'EST-01'}catch(e){$('codigo').value='EST-01'}
-set(saved&&Object.values(saved).some(Boolean)?saved:EJ);
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+set(saved&&F.some(k=>saved[k])?saved:EJ);
+if(!$('codigo').value)$('codigo').value='EST-01';
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
